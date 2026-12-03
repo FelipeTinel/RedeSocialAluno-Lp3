@@ -12,11 +12,11 @@ export interface StudentProfileResponseDTO {
   isFollowing: boolean;
 }
 
-export type StundentSummaryDTO = Pick<
+export type StudentSummaryDTO = Pick<
   StudentProfileResponseDTO,
   'id' | 'registration' | 'name' | 'email' | 'course' | 'semester' | 'avatarUrl' >;
 
 export interface AuthResponseDTO {
-  acessToken: string;
-  student: StundentSummaryDTO;
+  accessToken: string;
+  student: StudentSummaryDTO;
 }
