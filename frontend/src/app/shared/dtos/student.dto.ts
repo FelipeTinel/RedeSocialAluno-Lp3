@@ -15,8 +15,3 @@ export interface StudentProfileResponseDTO {
 export type StudentSummaryDTO = Pick<
   StudentProfileResponseDTO,
   'id' | 'registration' | 'name' | 'email' | 'course' | 'semester' | 'avatarUrl' >;
-
-export interface AuthResponseDTO {
-  accessToken: string;
-  student: StudentSummaryDTO;
-}
