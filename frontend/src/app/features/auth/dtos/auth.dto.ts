@@ -15,4 +15,3 @@ export interface RegisterRequestDTO {
 }
 
 export type LoginRequestDTO = Pick<RegisterRequestDTO, 'email' | 'password'>
-
