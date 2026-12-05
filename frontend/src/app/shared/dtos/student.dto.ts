@@ -1,17 +1,9 @@
-export interface StudentProfileResponseDTO {
-  id: string;
+export interface StudentSummaryDTO {
+  id: number;
   registration: string;
   name: string;
   email: string;
   course: string;
   semester: number;
-  bio: string;
-  avatarUrl: string;
-  followersCount: number;
-  followingCount: number;
-  isFollowing: boolean;
+  avatarUrl: string | null;
 }
-
-export type StudentSummaryDTO = Pick<
-  StudentProfileResponseDTO,
-  'id' | 'registration' | 'name' | 'email' | 'course' | 'semester' | 'avatarUrl' >;
