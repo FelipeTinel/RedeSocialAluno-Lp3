@@ -66,4 +66,11 @@ public class JwtService {
             );
         }
     }
+
+    public Long extractStudentIdOptional(String authorizationHeader) {
+        if (authorizationHeader == null || authorizationHeader.isBlank()) {
+            return null;
+        }
+        return extractStudentId(authorizationHeader);
+    }
 }

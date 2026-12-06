@@ -9,6 +9,9 @@ public record PostResponseDTO(
     String content,
     String imageUrl,
     StudentSummaryDTO author,
+    long likesCount,
+    long commentsCount,
+    boolean likedByMe,
     LocalDateTime createdAt,
     LocalDateTime updatedAt
 ) {

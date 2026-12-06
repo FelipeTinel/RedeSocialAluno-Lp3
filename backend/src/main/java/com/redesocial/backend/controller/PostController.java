@@ -43,17 +43,26 @@ public class PostController {
     @GetMapping
     public ResponseEntity<Page<PostResponseDTO>> list(
         @RequestParam(required = false) @Positive Long authorId,
+        @RequestHeader(value = "Authorization", required = false) String authHeader,
         @PageableDefault(size = 10) Pageable pageable
     ) {
-        Page<PostResponseDTO> posts = (authorId != null)
-            ? postService.findByAuthor(authorId, pageable)
-            : postService.findAll(pageable);
+        Long currentStudentId = jwtService.extractStudentIdOptional(authHeader);
+        Page<PostResponseDTO> posts;
+        if (authorId != null) {
+            posts = postService.findByAuthor(authorId, currentStudentId, pageable);
+        } else {
+            posts = postService.findAll(currentStudentId, pageable);
+        }
         return ResponseEntity.ok(posts);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<PostResponseDTO> findById(@PathVariable @Positive Long id) {
-        return ResponseEntity.ok(postService.findById(id));
+    public ResponseEntity<PostResponseDTO> findById(
+        @PathVariable @Positive Long id,
+        @RequestHeader(value = "Authorization", required = false) String authHeader
+    ) {
+        Long currentStudentId = jwtService.extractStudentIdOptional(authHeader);
+        return ResponseEntity.ok(postService.findById(id, currentStudentId));
     }
 
     @PostMapping

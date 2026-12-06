@@ -12,6 +12,8 @@ import com.redesocial.backend.dto.post.PostResponseDTO;
 import com.redesocial.backend.dto.student.StudentSummaryDTO;
 import com.redesocial.backend.model.Post;
 import com.redesocial.backend.model.Student;
+import com.redesocial.backend.repository.CommentRepository;
+import com.redesocial.backend.repository.PostLikeRepository;
 import com.redesocial.backend.repository.PostRepository;
 import com.redesocial.backend.repository.StudentRepository;
 
@@ -20,10 +22,19 @@ public class PostService {
 
     private final PostRepository postRepository;
     private final StudentRepository studentRepository;
+    private final CommentRepository commentRepository;
+    private final PostLikeRepository postLikeRepository;
 
-    public PostService(PostRepository postRepository, StudentRepository studentRepository) {
+    public PostService(
+        PostRepository postRepository,
+        StudentRepository studentRepository,
+        CommentRepository commentRepository,
+        PostLikeRepository postLikeRepository
+    ) {
         this.postRepository = postRepository;
         this.studentRepository = studentRepository;
+        this.commentRepository = commentRepository;
+        this.postLikeRepository = postLikeRepository;
     }
 
     @Transactional
@@ -38,50 +49,54 @@ public class PostService {
         post.setAuthor(author);
 
         Post saved = postRepository.save(post);
-        return toResponse(saved);
+        return toResponse(saved, authorId);
     }
 
     @Transactional(readOnly = true)
-    public Page<PostResponseDTO> findAll(Pageable pageable) {
+    public Page<PostResponseDTO> findAll(Long currentStudentId, Pageable pageable) {
         return postRepository.findAllByOrderByCreatedAtDesc(pageable)
-            .map(this::toResponse);
+            .map(post -> toResponse(post, currentStudentId));
     }
 
     @Transactional(readOnly = true)
-    public Page<PostResponseDTO> findByAuthor(Long authorId, Pageable pageable) {
+    public Page<PostResponseDTO> findByAuthor(Long authorId, Long currentStudentId, Pageable pageable) {
         return postRepository.findByAuthorIdOrderByCreatedAtDesc(authorId, pageable)
-            .map(this::toResponse);
+            .map(post -> toResponse(post, currentStudentId));
     }
 
     @Transactional(readOnly = true)
-    public PostResponseDTO findById(Long id) {
+    public PostResponseDTO findById(Long id, Long currentStudentId) {
         Post post = findPostOrThrow(id);
-        return toResponse(post);
+        return toResponse(post, currentStudentId);
     }
 
     @Transactional
     public PostResponseDTO update(Long postId, Long currentStudentId, PostRequestDTO dto) {
         Post post = findPostOrThrow(postId);
 
+        // RN01: somente o autor pode editar sua postagem
         if (!post.getAuthor().getId().equals(currentStudentId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Apenas o autor pode editar esta postagem");
         }
 
+        // RNF27: atualiza apenas os campos editáveis
         post.setContent(dto.content().trim());
         post.setImageUrl(normalizeImageUrl(dto.imageUrl()));
 
         Post updated = postRepository.save(post);
-        return toResponse(updated);
+        return toResponse(updated, currentStudentId);
     }
 
     @Transactional
     public void delete(Long postId, Long currentStudentId) {
         Post post = findPostOrThrow(postId);
 
+        // RN01: somente o autor pode excluir sua postagem
         if (!post.getAuthor().getId().equals(currentStudentId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Apenas o autor pode excluir esta postagem");
         }
 
+        // RN05: CascadeType.ALL + orphanRemoval remove comentários e curtidas automaticamente
         postRepository.delete(post);
     }
 
@@ -97,7 +112,7 @@ public class PostService {
         return imageUrl.trim();
     }
 
-    private PostResponseDTO toResponse(Post post) {
+    private PostResponseDTO toResponse(Post post, Long currentStudentId) {
         Student author = post.getAuthor();
         StudentSummaryDTO authorSummary = new StudentSummaryDTO(
             author.getId(),
@@ -109,11 +124,19 @@ public class PostService {
             author.getAvatarUrl()
         );
 
+        long likesCount = postLikeRepository.countByPostId(post.getId());
+        long commentsCount = commentRepository.countByPostId(post.getId());
+        boolean likedByMe = currentStudentId != null
+            && postLikeRepository.existsByPostIdAndStudentId(post.getId(), currentStudentId);
+
         return new PostResponseDTO(
             post.getId(),
             post.getContent(),
             post.getImageUrl(),
             authorSummary,
+            likesCount,
+            commentsCount,
+            likedByMe,
             post.getCreatedAt(),
             post.getUpdatedAt()
         );

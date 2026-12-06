@@ -7,8 +7,12 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import com.redesocial.backend.model.Comment;
 import com.redesocial.backend.model.Post;
+import com.redesocial.backend.model.PostLike;
 import com.redesocial.backend.model.Student;
+import com.redesocial.backend.repository.CommentRepository;
+import com.redesocial.backend.repository.PostLikeRepository;
 import com.redesocial.backend.repository.PostRepository;
 import com.redesocial.backend.repository.StudentRepository;
 
@@ -17,11 +21,20 @@ public class DataSeeder implements CommandLineRunner {
 
     private final StudentRepository studentRepository;
     private final PostRepository postRepository;
+    private final CommentRepository commentRepository;
+    private final PostLikeRepository postLikeRepository;
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public DataSeeder(StudentRepository studentRepository, PostRepository postRepository) {
+    public DataSeeder(
+        StudentRepository studentRepository,
+        PostRepository postRepository,
+        CommentRepository commentRepository,
+        PostLikeRepository postLikeRepository
+    ) {
         this.studentRepository = studentRepository;
         this.postRepository = postRepository;
+        this.commentRepository = commentRepository;
+        this.postLikeRepository = postLikeRepository;
     }
 
     @Override
@@ -45,15 +58,29 @@ public class DataSeeder implements CommandLineRunner {
 
         studentRepository.saveAll(List.of(ana, bruno, carla, diego, elena));
 
-        List<Post> initialPosts = List.of(
-            createPost(ana, "Alguém tem o resumo da aula de LP3 sobre arquitetura MVC com Spring Boot?", null),
-            createPost(bruno, "Subi o projeto base no GitHub! Vamos revisar os endpoints RESTful hoje à noite.", null),
-            createPost(carla, "Grupo de estudos de Estrutura de Dados nesta quinta-feira às 19h no laboratório 2.", null),
-            createPost(diego, "Dica rápida: sempre usem DTOs nos controllers para não expor as entidades JPA!", null),
-            createPost(elena, "Primeiro componente em Angular funcionando sem erro de CORS! 🎉", null)
-        );
+        Post post1 = createPost(ana, "Alguém tem o resumo da aula de LP3 sobre arquitetura MVC com Spring Boot?", null);
+        Post post2 = createPost(bruno, "Subi o projeto base no GitHub! Vamos revisar os endpoints RESTful hoje à noite.", null);
+        Post post3 = createPost(carla, "Grupo de estudos de Estrutura de Dados nesta quinta-feira às 19h no laboratório 2.", null);
+        Post post4 = createPost(diego, "Dica rápida: sempre usem DTOs nos controllers para não expor as entidades JPA!", null);
+        Post post5 = createPost(elena, "Primeiro componente em Angular funcionando sem erro de CORS! 🎉", null);
 
-        postRepository.saveAll(initialPosts);
+        postRepository.saveAll(List.of(post1, post2, post3, post4, post5));
+
+        commentRepository.saveAll(List.of(
+            createComment(post1, bruno, "Tenho sim, Ana! Vou subir no grupo de estudos ainda hoje."),
+            createComment(post1, diego, "Dá uma olhada também no PDF da AV4, tem o checklist certinho."),
+            createComment(post2, ana, "Perfeito! Às 20h consigo revisar os controllers."),
+            createComment(post3, elena, "Estarei lá! Preciso revisar árvores binárias."),
+            createComment(post5, carla, "Boa, Elena! O começo em Angular é o mais chatinho mesmo.")
+        ));
+
+        postLikeRepository.saveAll(List.of(
+            createLike(post1, bruno),
+            createLike(post1, diego),
+            createLike(post2, ana),
+            createLike(post3, elena),
+            createLike(post5, carla)
+        ));
     }
 
     private Student createStudent(
@@ -82,5 +109,20 @@ public class DataSeeder implements CommandLineRunner {
         post.setContent(content);
         post.setImageUrl(imageUrl);
         return post;
+    }
+
+    private Comment createComment(Post post, Student author, String content) {
+        Comment comment = new Comment();
+        comment.setPost(post);
+        comment.setAuthor(author);
+        comment.setContent(content);
+        return comment;
+    }
+
+    private PostLike createLike(Post post, Student student) {
+        PostLike like = new PostLike();
+        like.setPost(post);
+        like.setStudent(student);
+        return like;
     }
 }
