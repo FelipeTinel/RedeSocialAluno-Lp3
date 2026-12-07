@@ -42,6 +42,10 @@ public class Post {
     @JoinColumn(name = "author_id", nullable = false)
     private Student author;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "study_group_id")
+    private StudyGroup studyGroup;
+
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Comment> comments = new ArrayList<>();
 
@@ -109,6 +113,14 @@ public class Post {
 
     public void setAuthor(Student author) {
         this.author = author;
+    }
+
+    public StudyGroup getStudyGroup() {
+        return studyGroup;
+    }
+
+    public void setStudyGroup(StudyGroup studyGroup) {
+        this.studyGroup = studyGroup;
     }
 
     public List<Comment> getComments() {
