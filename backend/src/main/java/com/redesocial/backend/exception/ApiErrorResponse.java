@@ -1,0 +1,13 @@
+package com.redesocial.backend.exception;
+
+import java.time.LocalDateTime;
+import java.util.Map;
+
+public record ApiErrorResponse(
+    int status,
+    String error,
+    String message,
+    Map<String, String> fieldErrors,
+    LocalDateTime timestamp
+) {
+}
