@@ -1,0 +1,195 @@
+package com.redesocial.backend.service;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.redesocial.backend.dto.student.StudentSummaryDTO;
+import com.redesocial.backend.dto.studygroup.StudyGroupRequestDTO;
+import com.redesocial.backend.dto.studygroup.StudyGroupResponseDTO;
+import com.redesocial.backend.model.Student;
+import com.redesocial.backend.model.StudyGroup;
+import com.redesocial.backend.repository.StudentRepository;
+import com.redesocial.backend.repository.StudyGroupRepository;
+
+@Service
+public class StudyGroupService {
+    private final StudyGroupRepository studyGroupRepository;
+    private final StudentRepository studentRepository;
+
+    public StudyGroupService(
+        StudyGroupRepository studyGroupRepository,
+        StudentRepository studentRepository
+    ) {
+        this.studyGroupRepository = studyGroupRepository;
+        this.studentRepository = studentRepository;
+    }
+
+    @Transactional
+    public StudyGroupResponseDTO create(Long creatorId, StudyGroupRequestDTO dto) {
+        Student creator = findActiveStudentOrThrow(creatorId);
+
+        StudyGroup studyGroup = new StudyGroup();
+        studyGroup.setName(dto.name().trim());
+        studyGroup.setSubject(dto.subject().trim());
+        studyGroup.setDescription(normalizeOptionalText(dto.description()));
+        studyGroup.setImageUrl(normalizeOptionalText(dto.imageUrl()));
+        studyGroup.setCreator(creator);
+        studyGroup.getMembers().add(creator);
+
+        StudyGroup saved = studyGroupRepository.save(studyGroup);
+        return toResponse(saved, creatorId);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<StudyGroupResponseDTO> findAll(Long currentStudentId, String subject, Pageable pageable) {
+        Page<StudyGroup> groups;
+        if (subject != null && !subject.isBlank()) {
+            groups = studyGroupRepository.findBySubjectContainingIgnoreCaseOrderByCreatedAtDesc(
+                subject.trim(),
+                pageable
+            );
+        } else {
+            groups = studyGroupRepository.findAllByOrderByCreatedAtDesc(pageable);
+        }
+        return groups.map(group -> toResponse(group, currentStudentId));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<StudyGroupResponseDTO> findByMember(Long studentId, Long currentStudentId, Pageable pageable) {
+        return studyGroupRepository.findByMembersIdOrderByCreatedAtDesc(studentId, pageable)
+            .map(group -> toResponse(group, currentStudentId));
+    }
+
+    @Transactional(readOnly = true)
+    public StudyGroupResponseDTO findById(Long id, Long currentStudentId) {
+        StudyGroup group = findGroupOrThrow(id);
+        return toResponse(group, currentStudentId);
+    }
+
+    @Transactional
+    public StudyGroupResponseDTO update(Long groupId, Long currentStudentId, StudyGroupRequestDTO dto) {
+        StudyGroup group = findGroupOrThrow(groupId);
+
+        if (!group.getCreator().getId().equals(currentStudentId)) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Apenas o criador pode editar este grupo de estudo"
+            );
+        }
+
+        group.setName(dto.name().trim());
+        group.setSubject(dto.subject().trim());
+        group.setDescription(normalizeOptionalText(dto.description()));
+        group.setImageUrl(normalizeOptionalText(dto.imageUrl()));
+
+        StudyGroup updated = studyGroupRepository.save(group);
+        return toResponse(updated, currentStudentId);
+    }
+
+    @Transactional
+    public void delete(Long groupId, Long currentStudentId) {
+        StudyGroup group = findGroupOrThrow(groupId);
+
+        if (!group.getCreator().getId().equals(currentStudentId)) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Apenas o criador pode excluir este grupo de estudo"
+            );
+        }
+
+        studyGroupRepository.delete(group);
+    }
+
+    @Transactional
+    public StudyGroupResponseDTO joinGroup(Long groupId, Long currentStudentId) {
+        StudyGroup group = findGroupOrThrow(groupId);
+        Student student = findActiveStudentOrThrow(currentStudentId);
+
+        if (studyGroupRepository.existsByIdAndMembersId(groupId, currentStudentId)) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Você já participa deste grupo de estudo"
+            );
+        }
+
+        group.getMembers().add(student);
+        StudyGroup updated = studyGroupRepository.save(group);
+        return toResponse(updated, currentStudentId);
+    }
+
+    @Transactional
+    public StudyGroupResponseDTO leaveGroup(Long groupId, Long currentStudentId) {
+        StudyGroup group = findGroupOrThrow(groupId);
+        findActiveStudentOrThrow(currentStudentId);
+
+        if (!studyGroupRepository.existsByIdAndMembersId(groupId, currentStudentId)) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Você não participa deste grupo de estudo"
+            );
+        }
+
+        if (group.getCreator().getId().equals(currentStudentId)) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "O criador não pode sair do próprio grupo; exclua o grupo se desejar"
+            );
+        }
+
+        group.getMembers().removeIf(member -> member.getId().equals(currentStudentId));
+        StudyGroup updated = studyGroupRepository.save(group);
+        return toResponse(updated, currentStudentId);
+    }
+
+    private StudyGroup findGroupOrThrow(Long groupId) {
+        return studyGroupRepository.findById(groupId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Grupo de estudo não encontrado"));
+    }
+
+    private Student findActiveStudentOrThrow(Long studentId) {
+        return studentRepository.findById(studentId)
+            .filter(student -> student.getDeletedAt() == null)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Aluno não encontrado"));
+    }
+
+    private String normalizeOptionalText(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return value.trim();
+    }
+
+    private StudyGroupResponseDTO toResponse(StudyGroup group, Long currentStudentId) {
+        Student creator = group.getCreator();
+        StudentSummaryDTO creatorSummary = new StudentSummaryDTO(
+            creator.getId(),
+            creator.getRegistration(),
+            creator.getName(),
+            creator.getEmail(),
+            creator.getCourse(),
+            creator.getSemester(),
+            creator.getAvatarUrl()
+        );
+
+        long membersCount = group.getMembers().size();
+        boolean joinedByMe = currentStudentId != null
+            && group.getMembers().stream().anyMatch(member -> member.getId().equals(currentStudentId));
+
+        return new StudyGroupResponseDTO(
+            group.getId(),
+            group.getName(),
+            group.getSubject(),
+            group.getDescription(),
+            group.getImageUrl(),
+            creatorSummary,
+            membersCount,
+            joinedByMe,
+            group.getCreatedAt(),
+            group.getUpdatedAt()
+        );
+    }
+}

@@ -73,7 +73,7 @@ public class CommentService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Comentário não pertence a esta postagem");
         }
 
-        // RN01: somente o autor pode excluir o próprio comentário
+        // somente o autor pode excluir o próprio comentário
         if (!comment.getAuthor().getId().equals(currentStudentId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Apenas o autor pode excluir este comentário");
         }
