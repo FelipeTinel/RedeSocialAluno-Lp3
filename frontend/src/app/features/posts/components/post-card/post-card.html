@@ -1,0 +1,228 @@
+<article
+  class="w-full rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-slate-300 sm:p-5"
+>
+  <!-- Cabeçalho: autor + ações -->
+  <header class="flex items-start justify-between gap-3">
+    <div class="flex min-w-0 items-center gap-3">
+      @if (currentPost().author.avatarUrl) {
+        <img
+          [src]="currentPost().author.avatarUrl!"
+          [alt]="'Foto de perfil de ' + currentPost().author.name"
+          class="h-11 w-11 shrink-0 rounded-full object-cover ring-1 ring-slate-200"
+        />
+      } @else {
+        <div
+          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700"
+          aria-hidden="true"
+        >
+          {{ authorInitials() }}
+        </div>
+      }
+
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+          <h3 class="truncate text-sm font-semibold text-slate-900 sm:text-base">
+            {{ currentPost().author.name }}
+          </h3>
+          <span class="truncate rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+            {{ currentPost().author.course }} · {{ currentPost().author.semester }}º sem.
+          </span>
+        </div>
+
+        <p class="mt-0.5 text-xs text-slate-500">
+          <time [attr.datetime]="currentPost().createdAt">{{ currentPost().createdAt | dateBr }}</time>
+          @if (isEdited()) {
+            <span class="ml-1 text-slate-400">(editado)</span>
+          }
+        </p>
+      </div>
+    </div>
+
+    @if (isAuthor() && !isEditing()) {
+      <div class="flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          aria-label="Editar postagem"
+          title="Editar postagem"
+          (click)="startEdit()"
+        >
+          <svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4" aria-hidden="true">
+            <path d="m5.433 13.917 1.262-3.155A4 4 0 0 1 7.58 9.42l6.92-6.918a2.121 2.121 0 0 1 3 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 0 1-.65-.65Z" />
+            <path d="M3.5 5.75c0-.69.56-1.25 1.25-1.25H10A.75.75 0 0 0 10 3H4.75A2.75 2.75 0 0 0 2 5.75v9.5A2.75 2.75 0 0 0 4.75 18h9.5A2.75 2.75 0 0 0 17 15.25V10a.75.75 0 0 0-1.5 0v5.25c0 .69-.56 1.25-1.25 1.25h-9.5c-.69 0-1.25-.56-1.25-1.25v-9.5Z" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="rounded-lg p-2 text-slate-500 transition hover:bg-red-50 hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-red-500"
+          aria-label="Excluir postagem"
+          title="Excluir postagem"
+          (click)="requestDelete()"
+        >
+          <svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4" aria-hidden="true">
+            <path fill-rule="evenodd" d="M8.75 1A2.75 2.75 0 0 0 6 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 1 0 .23 1.482l.149-.022.841 10.518A2.75 2.75 0 0 0 7.596 19h4.807a2.75 2.75 0 0 0 2.742-2.53l.841-10.52.149.023a.75.75 0 0 0 .23-1.482A41.03 41.03 0 0 0 14 4.193V3.75A2.75 2.75 0 0 0 11.25 1h-2.5ZM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4ZM8.58 7.72a.75.75 0 0 0-1.5.06l.3 7.5a.75.75 0 1 0 1.5-.06l-.3-7.5Zm4.34.06a.75.75 0 1 0-1.5-.06l-.3 7.5a.75.75 0 1 0 1.5.06l.3-7.5Z" clip-rule="evenodd" />
+          </svg>
+        </button>
+      </div>
+    }
+  </header>
+
+  <!-- Mensagens de feedback -->
+  @if (errorMessage()) {
+    <div class="mt-3 flex items-start justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="shrink-0 rounded p-0.5 text-red-500 hover:bg-red-100" aria-label="Fechar mensagem de erro" (click)="dismissFeedback()">✕</button>
+    </div>
+  }
+
+  @if (successMessage()) {
+    <div class="mt-3 flex items-start justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700" role="status">
+      <span>{{ successMessage() }}</span>
+      <button type="button" class="shrink-0 rounded p-0.5 text-emerald-600 hover:bg-emerald-100" aria-label="Fechar mensagem de sucesso" (click)="dismissFeedback()">✕</button>
+    </div>
+  }
+
+  <!-- Corpo: modo leitura ou edição -->
+  @if (isEditing()) {
+    <form class="mt-4 space-y-3" [formGroup]="editForm" (ngSubmit)="submitEdit()" novalidate>
+      <div>
+        <label [for]="'edit-content-' + currentPost().id" class="block text-sm font-medium text-slate-700">
+          Conteúdo da postagem
+        </label>
+        <textarea
+          [id]="'edit-content-' + currentPost().id"
+          formControlName="content"
+          rows="4"
+          class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+        ></textarea>
+
+        <div class="mt-1 flex items-start justify-between gap-2 text-xs">
+          <div>
+            @if (editForm.controls.content.invalid && (editForm.controls.content.touched || editForm.controls.content.dirty)) {
+              @if (editForm.controls.content.hasError('required') || editForm.controls.content.hasError('blank')) {
+                <p class="text-red-600" role="alert">O conteúdo da postagem não pode estar vazio.</p>
+              } @else if (editForm.controls.content.hasError('maxlength')) {
+                <p class="text-red-600" role="alert">A postagem deve ter no máximo 500 caracteres.</p>
+              }
+            }
+          </div>
+          <span
+            class="shrink-0"
+            [class.text-red-600]="editForm.controls.content.value.length > 500"
+            [class.text-slate-400]="editForm.controls.content.value.length <= 500"
+          >
+            {{ editForm.controls.content.value.length }}/500
+          </span>
+        </div>
+      </div>
+
+      <div>
+        <label [for]="'edit-image-' + currentPost().id" class="block text-sm font-medium text-slate-700">
+          URL da imagem (opcional)
+        </label>
+        <input
+          [id]="'edit-image-' + currentPost().id"
+          type="url"
+          formControlName="imageUrl"
+          class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          placeholder="https://exemplo.com/imagem.png"
+        />
+        @if (editForm.controls.imageUrl.invalid && (editForm.controls.imageUrl.touched || editForm.controls.imageUrl.dirty) && editForm.controls.imageUrl.hasError('maxlength')) {
+          <p class="mt-1 text-xs text-red-600" role="alert">A URL da imagem deve ter no máximo 500 caracteres.</p>
+        }
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-2 pt-1">
+        <button
+          type="button"
+          class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+          [disabled]="isSavingEdit()"
+          (click)="cancelEdit()"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+          [disabled]="editForm.invalid || isSavingEdit()"
+        >
+          {{ isSavingEdit() ? 'Salvando...' : 'Salvar alterações' }}
+        </button>
+      </div>
+    </form>
+  } @else {
+    <div class="mt-3 space-y-3">
+      <p class="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-800 sm:text-base">
+        {{ currentPost().content }}
+      </p>
+
+      @if (currentPost().imageUrl && !imageLoadFailed()) {
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+          <img
+            [src]="currentPost().imageUrl!"
+            [alt]="'Imagem da postagem de ' + currentPost().author.name"
+            class="max-h-96 w-full object-cover"
+            loading="lazy"
+            (error)="imageLoadFailed.set(true)"
+          />
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Ações: curtir e comentários -->
+  <footer class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+    <button
+      type="button"
+      class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-60"
+      [class.bg-rose-50]="currentPost().likedByMe"
+      [class.text-rose-600]="currentPost().likedByMe"
+      [class.text-slate-600]="!currentPost().likedByMe"
+      [class.hover:bg-slate-100]="!currentPost().likedByMe"
+      [attr.aria-pressed]="currentPost().likedByMe"
+      [attr.aria-label]="currentPost().likedByMe ? 'Descurtir postagem' : 'Curtir postagem'"
+      [disabled]="isTogglingLike()"
+      (click)="toggleLike()"
+    >
+      <svg viewBox="0 0 20 20" [attr.fill]="currentPost().likedByMe ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.6" class="h-4 w-4" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9.653 16.915l-.005-.003-.019-.01a20.759 20.759 0 0 1-1.162-.682 22.045 22.045 0 0 1-2.582-1.9C4.045 12.733 2 10.352 2 7.5a4.5 4.5 0 0 1 8-2.828A4.5 4.5 0 0 1 18 7.5c0 2.852-2.044 5.233-3.885 6.82a22.049 22.049 0 0 1-3.744 2.582l-.019.01-.005.003h-.002a.739.739 0 0 1-.69.001l-.002-.001Z" />
+      </svg>
+      <span>{{ currentPost().likesCount }}</span>
+      <span class="hidden sm:inline">{{ currentPost().likesCount === 1 ? 'curtida' : 'curtidas' }}</span>
+    </button>
+
+    <button
+      type="button"
+      class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+      [class.bg-slate-100]="showComments()"
+      [class.text-indigo-700]="showComments()"
+      [attr.aria-expanded]="showComments()"
+      aria-label="Exibir ou ocultar comentários"
+      (click)="toggleComments()"
+    >
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" class="h-4 w-4" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 10c0-3.59 3.134-6.5 7-6.5s7 2.91 7 6.5-3.134 6.5-7 6.5c-.97 0-1.894-.183-2.734-.513L3.5 17l.938-3.095A6.135 6.135 0 0 1 3.5 10Z" />
+      </svg>
+      <span>{{ currentPost().commentsCount }}</span>
+      <span class="hidden sm:inline">{{ currentPost().commentsCount === 1 ? 'comentário' : 'comentários' }}</span>
+    </button>
+  </footer>
+
+  @if (showComments()) {
+    <app-post-comments
+      [postId]="currentPost().id"
+      (commentsCountChange)="onCommentsCountChange($event)"
+    />
+  }
+</article>
+
+<app-confirm-dialog
+  [open]="showDeleteDialog()"
+  title="Excluir postagem"
+  message="Tem certeza que deseja excluir esta postagem? Todos os comentários e curtidas vinculados a ela também serão removidos."
+  confirmLabel="Excluir postagem"
+  [isLoading]="isDeleting()"
+  (confirmed)="confirmDelete()"
+  (cancelled)="showDeleteDialog.set(false)"
+/>

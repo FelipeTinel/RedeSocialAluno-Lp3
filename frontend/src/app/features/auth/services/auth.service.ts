@@ -15,7 +15,7 @@ const STUDENT_KEY = 'current_student';
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiUrl}/auth`;
+  private readonly baseUrl = environment.authApiUrl;
 
   private readonly tokenSignal = signal<string | null>(localStorage.getItem(TOKEN_KEY));
   private readonly studentSignal = signal<StudentSummaryDTO | null>(this.readStoredStudent());
