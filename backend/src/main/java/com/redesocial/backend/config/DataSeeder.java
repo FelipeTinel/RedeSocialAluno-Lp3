@@ -11,10 +11,12 @@ import com.redesocial.backend.model.Comment;
 import com.redesocial.backend.model.Post;
 import com.redesocial.backend.model.PostLike;
 import com.redesocial.backend.model.Student;
+import com.redesocial.backend.model.StudyGroup;
 import com.redesocial.backend.repository.CommentRepository;
 import com.redesocial.backend.repository.PostLikeRepository;
 import com.redesocial.backend.repository.PostRepository;
 import com.redesocial.backend.repository.StudentRepository;
+import com.redesocial.backend.repository.StudyGroupRepository;
 
 @Configuration
 public class DataSeeder implements CommandLineRunner {
@@ -23,18 +25,21 @@ public class DataSeeder implements CommandLineRunner {
     private final PostRepository postRepository;
     private final CommentRepository commentRepository;
     private final PostLikeRepository postLikeRepository;
+    private final StudyGroupRepository studyGroupRepository;
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public DataSeeder(
         StudentRepository studentRepository,
         PostRepository postRepository,
         CommentRepository commentRepository,
-        PostLikeRepository postLikeRepository
+        PostLikeRepository postLikeRepository,
+        StudyGroupRepository studyGroupRepository
     ) {
         this.studentRepository = studentRepository;
         this.postRepository = postRepository;
         this.commentRepository = commentRepository;
         this.postLikeRepository = postLikeRepository;
+        this.studyGroupRepository = studyGroupRepository;
     }
 
     @Override
@@ -58,11 +63,54 @@ public class DataSeeder implements CommandLineRunner {
 
         studentRepository.saveAll(List.of(ana, bruno, carla, diego, elena));
 
-        Post post1 = createPost(ana, "Alguém tem o resumo da aula de LP3 sobre arquitetura MVC com Spring Boot?", null);
-        Post post2 = createPost(bruno, "Subi o projeto base no GitHub! Vamos revisar os endpoints RESTful hoje à noite.", null);
-        Post post3 = createPost(carla, "Grupo de estudos de Estrutura de Dados nesta quinta-feira às 19h no laboratório 2.", null);
-        Post post4 = createPost(diego, "Dica rápida: sempre usem DTOs nos controllers para não expor as entidades JPA!", null);
-        Post post5 = createPost(elena, "Primeiro componente em Angular funcionando sem erro de CORS! 🎉", null);
+        StudyGroup groupLp3 = createStudyGroup(
+            "Spring Boot e MVC na Prática",
+            "Linguagem de Programação III",
+            "Grupo para revisar arquitetura MVC, JPA, DTOs e integração com Angular.",
+            null,
+            bruno,
+            List.of(bruno, ana, diego)
+        );
+        StudyGroup groupEd = createStudyGroup(
+            "Monitoria de Estrutura de Dados",
+            "Estrutura de Dados",
+            "Resolução de listas de árvores, grafos e algoritmos de ordenação.",
+            null,
+            carla,
+            List.of(carla, elena, ana)
+        );
+        StudyGroup groupBd = createStudyGroup(
+            "SQL e Modelagem Relacional",
+            "Banco de Dados",
+            "Normalização, consultas SQL e otimização de índices.",
+            null,
+            diego,
+            List.of(diego, bruno, carla)
+        );
+        StudyGroup groupFrontend = createStudyGroup(
+            "Angular e TypeScript do Zero",
+            "Desenvolvimento Web",
+            "Componentes, Reactive Forms, Angular Material e consumo de APIs REST.",
+            null,
+            elena,
+            List.of(elena, ana)
+        );
+        StudyGroup groupEs = createStudyGroup(
+            "Boas Práticas e Requisitos",
+            "Engenharia de Software",
+            "Discussão sobre requisitos funcionais, testes e versionamento com Git.",
+            null,
+            ana,
+            List.of(ana, bruno, carla, diego, elena)
+        );
+
+        studyGroupRepository.saveAll(List.of(groupLp3, groupEd, groupBd, groupFrontend, groupEs));
+
+        Post post1 = createPost(ana, "Alguém tem o resumo da aula de LP3 sobre arquitetura MVC com Spring Boot?", null, groupLp3);
+        Post post2 = createPost(bruno, "Subi o projeto base no GitHub! Vamos revisar os endpoints RESTful hoje à noite.", null, null);
+        Post post3 = createPost(carla, "Grupo de estudos de Estrutura de Dados nesta quinta-feira às 19h no laboratório 2.", null, groupEd);
+        Post post4 = createPost(diego, "Dica rápida: sempre usem DTOs nos controllers para não expor as entidades JPA!", null, null);
+        Post post5 = createPost(elena, "Primeiro componente em Angular funcionando sem erro de CORS! 🎉", null, groupFrontend);
 
         postRepository.saveAll(List.of(post1, post2, post3, post4, post5));
 
@@ -103,11 +151,30 @@ public class DataSeeder implements CommandLineRunner {
         return student;
     }
 
-    private Post createPost(Student author, String content, String imageUrl) {
+    private StudyGroup createStudyGroup(
+        String name,
+        String subject,
+        String description,
+        String imageUrl,
+        Student creator,
+        List<Student> members
+    ) {
+        StudyGroup group = new StudyGroup();
+        group.setName(name);
+        group.setSubject(subject);
+        group.setDescription(description);
+        group.setImageUrl(imageUrl);
+        group.setCreator(creator);
+        group.getMembers().addAll(members);
+        return group;
+    }
+
+    private Post createPost(Student author, String content, String imageUrl, StudyGroup studyGroup) {
         Post post = new Post();
         post.setAuthor(author);
         post.setContent(content);
         post.setImageUrl(imageUrl);
+        post.setStudyGroup(studyGroup);
         return post;
     }
 
