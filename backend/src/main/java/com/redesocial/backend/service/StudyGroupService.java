@@ -1,5 +1,8 @@
 package com.redesocial.backend.service;
 
+import java.util.Comparator;
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -8,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.redesocial.backend.dto.student.StudentSummaryDTO;
+import com.redesocial.backend.dto.studygroup.StudyGroupMembershipResponseDTO;
 import com.redesocial.backend.dto.studygroup.StudyGroupRequestDTO;
 import com.redesocial.backend.dto.studygroup.StudyGroupResponseDTO;
 import com.redesocial.backend.model.Student;
@@ -145,6 +149,25 @@ public class StudyGroupService {
         return toResponse(updated, currentStudentId);
     }
 
+    @Transactional(readOnly = true)
+    public List<StudentSummaryDTO> listMembers(Long groupId) {
+        StudyGroup group = findGroupOrThrow(groupId);
+        return group.getMembers().stream()
+            .filter(member -> member.getDeletedAt() == null)
+            .sorted(Comparator.comparing(Student::getName, String.CASE_INSENSITIVE_ORDER))
+            .map(this::toStudentSummary)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public StudyGroupMembershipResponseDTO getMembership(Long groupId, Long currentStudentId) {
+        StudyGroup group = findGroupOrThrow(groupId);
+        long membersCount = group.getMembers().size();
+        boolean joinedByMe = currentStudentId != null
+            && studyGroupRepository.existsByIdAndMembersId(groupId, currentStudentId);
+        return new StudyGroupMembershipResponseDTO(group.getId(), membersCount, joinedByMe);
+    }
+
     private StudyGroup findGroupOrThrow(Long groupId) {
         return studyGroupRepository.findById(groupId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Grupo de estudo não encontrado"));
@@ -163,17 +186,20 @@ public class StudyGroupService {
         return value.trim();
     }
 
-    private StudyGroupResponseDTO toResponse(StudyGroup group, Long currentStudentId) {
-        Student creator = group.getCreator();
-        StudentSummaryDTO creatorSummary = new StudentSummaryDTO(
-            creator.getId(),
-            creator.getRegistration(),
-            creator.getName(),
-            creator.getEmail(),
-            creator.getCourse(),
-            creator.getSemester(),
-            creator.getAvatarUrl()
+    private StudentSummaryDTO toStudentSummary(Student student) {
+        return new StudentSummaryDTO(
+            student.getId(),
+            student.getRegistration(),
+            student.getName(),
+            student.getEmail(),
+            student.getCourse(),
+            student.getSemester(),
+            student.getAvatarUrl()
         );
+    }
+
+    private StudyGroupResponseDTO toResponse(StudyGroup group, Long currentStudentId) {
+        StudentSummaryDTO creatorSummary = toStudentSummary(group.getCreator());
 
         long membersCount = group.getMembers().size();
         boolean joinedByMe = currentStudentId != null

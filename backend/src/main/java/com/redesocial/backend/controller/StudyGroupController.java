@@ -1,5 +1,7 @@
 package com.redesocial.backend.controller;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -18,6 +20,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.redesocial.backend.dto.student.StudentSummaryDTO;
+import com.redesocial.backend.dto.studygroup.StudyGroupMembershipResponseDTO;
 import com.redesocial.backend.dto.studygroup.StudyGroupRequestDTO;
 import com.redesocial.backend.dto.studygroup.StudyGroupResponseDTO;
 import com.redesocial.backend.service.JwtService;
@@ -95,6 +99,22 @@ public class StudyGroupController {
         Long studentId = jwtService.extractStudentId(authHeader);
         studyGroupService.delete(id, studentId);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/members")
+    public ResponseEntity<List<StudentSummaryDTO>> listMembers(
+        @PathVariable @Positive Long id
+    ) {
+        return ResponseEntity.ok(studyGroupService.listMembers(id));
+    }
+
+    @GetMapping("/{id}/membership")
+    public ResponseEntity<StudyGroupMembershipResponseDTO> getMembership(
+        @PathVariable @Positive Long id,
+        @RequestHeader(value = "Authorization", required = false) String authHeader
+    ) {
+        Long currentStudentId = jwtService.extractStudentIdOptional(authHeader);
+        return ResponseEntity.ok(studyGroupService.getMembership(id, currentStudentId));
     }
 
     @PostMapping("/{id}/members")
