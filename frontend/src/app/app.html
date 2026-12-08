@@ -1,1 +1,4 @@
-<app-user-profile [profile]="studentProfile" />
+<router-outlet />
+@if (!isAuthRoute()) {
+  <app-user-profile [profile]="studentProfile" />
+}

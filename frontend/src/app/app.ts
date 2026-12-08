@@ -1,14 +1,32 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, map, startWith } from 'rxjs';
 import type { StudentProfileResponseDTO } from './features/students/dtos/student-profile.dto';
 import { UserProfile } from './components/user-profile/user-profile';
 
 @Component({
-  imports: [UserProfile],
+  imports: [RouterOutlet, UserProfile],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
+  private readonly router = inject(Router);
+
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+      startWith(this.router.url)
+    ),
+    { initialValue: this.router.url }
+  );
+
+  protected readonly isAuthRoute = computed(() =>
+    this.currentUrl().startsWith('/login')
+  );
+
   protected readonly studentProfile: StudentProfileResponseDTO = {
     id: 1,
     registration: '202400123',
