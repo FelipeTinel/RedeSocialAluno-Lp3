@@ -128,7 +128,7 @@
 
           <button
             type="submit"
-            [disabled]="isSubmitting()"
+            [disabled]="form.invalid || isSubmitting()"
             class="mt-2 inline-flex w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#4f46e5] to-[#5b3ff5] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-8px_rgba(79,70,229,0.6)] transition hover:brightness-105 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {{ isSubmitting() ? 'Entrando...' : 'Entrar' }}

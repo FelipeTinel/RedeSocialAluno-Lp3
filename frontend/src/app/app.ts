@@ -23,9 +23,10 @@ export class App {
     { initialValue: this.router.url }
   );
 
-  protected readonly isAuthRoute = computed(() =>
-    this.currentUrl().startsWith('/login')
-  );
+  protected readonly isAuthRoute = computed(() => {
+    const url = this.currentUrl();
+    return url.startsWith('/login') || url.startsWith('/register');
+  });
 
   protected readonly studentProfile: StudentProfileResponseDTO = {
     id: 1,
