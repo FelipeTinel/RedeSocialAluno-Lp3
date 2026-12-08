@@ -12,4 +12,5 @@ public interface PostRepository extends JpaRepository<Post, Long> {
 
     Page<Post> findAllByOrderByCreatedAtDesc(Pageable pageable);
     Page<Post> findByAuthorIdOrderByCreatedAtDesc(Long authorId, Pageable pageable);
+    Page<Post> findByStudyGroupIdOrderByCreatedAtDesc(Long studyGroupId, Pageable pageable);
 }
