@@ -78,4 +78,21 @@ public class GlobalExceptionHandler {
         );
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
     }
+
+    @ExceptionHandler(StudentNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleStudentNotFound(StudentNotFoundException ex) {
+        String message = (ex.getMessage() != null && !ex.getMessage().isBlank())
+            ? ex.getMessage()
+            : "Estudante não encontrado";
+
+        ApiErrorResponse body = new ApiErrorResponse(
+            HttpStatus.NOT_FOUND.value(),
+            HttpStatus.NOT_FOUND.getReasonPhrase(),
+            message,
+            null,
+            LocalDateTime.now()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+    }
+
 }
