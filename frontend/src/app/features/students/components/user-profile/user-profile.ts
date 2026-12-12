@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import type { StudentProfileResponseDTO } from '../../features/students/dtos/student-profile.dto';
+import type { StudentProfileResponseDTO } from '../../dtos/student-profile.dto';
 
 @Component({
   selector: 'app-user-profile',
