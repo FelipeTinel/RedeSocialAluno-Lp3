@@ -1,0 +1,49 @@
+<main class="profile-page">
+  <section class="profile-card" aria-labelledby="profile-name">
+    <div class="profile-cover" aria-hidden="true"></div>
+
+    <div class="profile-content">
+      <header class="profile-header">
+        @if (profile().avatarUrl) {
+          <img
+            class="profile-avatar"
+            [src]="profile().avatarUrl"
+            [alt]="profile().name"
+          />
+        } @else {
+          <div class="profile-avatar" aria-hidden="true">
+            {{ profile().name.slice(0, 1).toUpperCase() }}
+          </div>
+        }
+
+        <div class="profile-identity">
+          <p class="profile-label">Student profile</p>
+          <h1 id="profile-name">{{ profile().name }}</h1>
+          <p class="profile-registration">
+            Registration {{ profile().registration }}
+          </p>
+        </div>
+      </header>
+
+      <p class="profile-bio">
+        {{ profile().bio || 'No bio has been added yet.' }}
+      </p>
+
+      <ul class="profile-details" aria-label="Academic information">
+        <li>{{ profile().course }}</li>
+        <li>Semester {{ profile().semester }}</li>
+      </ul>
+
+      <dl class="profile-stats" aria-label="Profile statistics">
+        <div class="profile-stat">
+          <dt>Followers</dt>
+          <dd>{{ profile().followersCount }}</dd>
+        </div>
+        <div class="profile-stat">
+          <dt>Following</dt>
+          <dd>{{ profile().followingCount }}</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+</main>
