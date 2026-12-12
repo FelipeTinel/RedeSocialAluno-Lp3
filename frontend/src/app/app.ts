@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import type { StudentProfileResponseDTO } from './features/students/dtos/student-profile.dto';
-import { UserProfile } from './components/user-profile/user-profile';
+import { UserProfile } from './features/students/components/user-profile/user-profile';
 
 @Component({
   imports: [RouterOutlet, UserProfile],
