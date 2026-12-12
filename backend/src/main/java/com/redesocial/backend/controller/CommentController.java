@@ -4,20 +4,20 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.redesocial.backend.dto.post.CommentRequestDTO;
 import com.redesocial.backend.dto.post.CommentResponseDTO;
+import com.redesocial.backend.security.StudentUserDetails;
 import com.redesocial.backend.service.CommentService;
-import com.redesocial.backend.service.JwtService;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
@@ -28,11 +28,9 @@ import jakarta.validation.constraints.Positive;
 public class CommentController {
 
     private final CommentService commentService;
-    private final JwtService jwtService;
 
-    public CommentController(CommentService commentService, JwtService jwtService) {
+    public CommentController(CommentService commentService) {
         this.commentService = commentService;
-        this.jwtService = jwtService;
     }
 
     @GetMapping
@@ -43,11 +41,10 @@ public class CommentController {
     @PostMapping
     public ResponseEntity<CommentResponseDTO> create(
         @PathVariable @Positive Long postId,
-        @RequestHeader(value = "Authorization", required = false) String authHeader,
+        @AuthenticationPrincipal StudentUserDetails user,
         @RequestBody @Valid CommentRequestDTO dto
     ) {
-        Long studentId = jwtService.extractStudentId(authHeader);
-        CommentResponseDTO created = commentService.create(postId, studentId, dto);
+        CommentResponseDTO created = commentService.create(postId, user.getId(), dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
@@ -55,10 +52,9 @@ public class CommentController {
     public ResponseEntity<Void> delete(
         @PathVariable @Positive Long postId,
         @PathVariable @Positive Long commentId,
-        @RequestHeader(value = "Authorization", required = false) String authHeader
+        @AuthenticationPrincipal StudentUserDetails user
     ) {
-        Long studentId = jwtService.extractStudentId(authHeader);
-        commentService.delete(postId, commentId, studentId);
+        commentService.delete(postId, commentId, user.getId());
         return ResponseEntity.noContent().build();
     }
 }

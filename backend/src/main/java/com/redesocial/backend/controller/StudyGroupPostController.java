@@ -5,19 +5,19 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.redesocial.backend.dto.post.PostRequestDTO;
 import com.redesocial.backend.dto.studygroup.StudyGroupPostResponseDTO;
-import com.redesocial.backend.service.JwtService;
+import com.redesocial.backend.security.StudentUserDetails;
 import com.redesocial.backend.service.StudyGroupPostService;
 
 import jakarta.validation.Valid;
@@ -30,31 +30,28 @@ import jakarta.validation.constraints.Positive;
 public class StudyGroupPostController {
 
     private final StudyGroupPostService studyGroupPostService;
-    private final JwtService jwtService;
 
-    public StudyGroupPostController(StudyGroupPostService studyGroupPostService, JwtService jwtService) {
+    public StudyGroupPostController(StudyGroupPostService studyGroupPostService) {
         this.studyGroupPostService = studyGroupPostService;
-        this.jwtService = jwtService;
     }
 
     @GetMapping
     public ResponseEntity<Page<StudyGroupPostResponseDTO>> list(
         @PathVariable @Positive Long groupId,
-        @RequestHeader(value = "Authorization", required = false) String authHeader,
+        @AuthenticationPrincipal StudentUserDetails user,
         @PageableDefault(size = 10) Pageable pageable
     ) {
-        Long currentStudentId = jwtService.extractStudentIdOptional(authHeader);
+        Long currentStudentId = user != null ? user.getId() : null;
         return ResponseEntity.ok(studyGroupPostService.listByGroup(groupId, currentStudentId, pageable));
     }
 
     @PostMapping
     public ResponseEntity<StudyGroupPostResponseDTO> create(
         @PathVariable @Positive Long groupId,
-        @RequestHeader(value = "Authorization", required = false) String authHeader,
+        @AuthenticationPrincipal StudentUserDetails user,
         @RequestBody @Valid PostRequestDTO dto
     ) {
-        Long studentId = jwtService.extractStudentId(authHeader);
-        StudyGroupPostResponseDTO created = studyGroupPostService.createInGroup(groupId, studentId, dto);
+        StudyGroupPostResponseDTO created = studyGroupPostService.createInGroup(groupId, user.getId(), dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 }
