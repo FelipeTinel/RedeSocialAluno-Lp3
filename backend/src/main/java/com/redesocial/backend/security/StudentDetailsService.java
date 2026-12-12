@@ -22,11 +22,7 @@ public class StudentDetailsService implements UserDetailsService {
         Student student = studentRepository.findByEmailAndDeletedAtIsNull(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Estudante não encontrado com o e-mail: " + email));
 
-        return User.builder()
-                .username(student.getEmail())
-                .password(student.getPasswordHash())
-                .authorities("ROLE_STUDENT")
-                .build();
+        return new StudentUserDetails(student);
     }
 
 }
