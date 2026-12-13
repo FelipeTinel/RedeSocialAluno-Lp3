@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, catchError, finalize, of, tap } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import {
   AuthResponseDTO,
@@ -9,7 +9,6 @@ import {
 } from '../dtos/auth.dto';
 import { StudentSummaryDTO } from '../../../shared/dtos/student.dto';
 
-const TOKEN_KEY = 'access_token';
 const STUDENT_KEY = 'current_student';
 
 @Injectable({ providedIn: 'root' })
@@ -17,12 +16,10 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = environment.authApiUrl;
 
-  private readonly tokenSignal = signal<string | null>(localStorage.getItem(TOKEN_KEY));
   private readonly studentSignal = signal<StudentSummaryDTO | null>(this.readStoredStudent());
 
-  readonly token = this.tokenSignal.asReadonly();
   readonly currentStudent = this.studentSignal.asReadonly();
-  readonly isAuthenticated = computed(() => Boolean(this.tokenSignal()));
+  readonly isAuthenticated = computed(() => Boolean(this.studentSignal()));
 
   login(credentials: LoginRequestDTO): Observable<AuthResponseDTO> {
     return this.http
@@ -36,18 +33,30 @@ export class AuthService {
       .pipe(tap((response) => this.persistSession(response)));
   }
 
-  private persistSession(response: AuthResponseDTO): void {
-    localStorage.setItem(TOKEN_KEY, response.accessToken);
-    localStorage.setItem(STUDENT_KEY, JSON.stringify(response.student));
-    this.tokenSignal.set(response.accessToken);
-    this.studentSignal.set(response.student);
+  checkSession(): Observable<AuthResponseDTO | null> {
+    return this.http.get<AuthResponseDTO>(`${this.baseUrl}/me`).pipe(
+      tap((response) => this.persistSession(response)),
+      catchError(() => {
+        this.clearSession();
+        return of(null);
+      }),
+    );
   }
 
-  logout(): void {
-    localStorage.removeItem(TOKEN_KEY);
+  logout(): Observable<void> {
+    return this.http
+      .post<void>(`${this.baseUrl}/logout`, {})
+      .pipe(finalize(() => this.clearSession()));
+  }
+
+  clearSession(): void {
     localStorage.removeItem(STUDENT_KEY);
-    this.tokenSignal.set(null);
     this.studentSignal.set(null);
+  }
+
+  private persistSession(response: AuthResponseDTO): void {
+    localStorage.setItem(STUDENT_KEY, JSON.stringify(response.student));
+    this.studentSignal.set(response.student);
   }
 
   private readStoredStudent(): StudentSummaryDTO | null {

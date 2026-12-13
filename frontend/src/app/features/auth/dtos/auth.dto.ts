@@ -1,7 +1,6 @@
 import type { StudentSummaryDTO } from "../../../shared/dtos/student.dto";
 
 export interface AuthResponseDTO {
-  accessToken: string;
   student: StudentSummaryDTO;
 }
 
