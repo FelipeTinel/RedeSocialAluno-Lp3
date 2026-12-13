@@ -1,12 +1,8 @@
-import { Injectable, Service } from '@angular/core';
+import { inject, Service, signal } from '@angular/core';
+import { NotificationDTO } from '../dtos/notification.dto';
+import { Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
 
-@Injectable ({
-    providedIn: 'root'
-})
 @Service()
 export class NotificationService {
-
-
-    
-
 }
