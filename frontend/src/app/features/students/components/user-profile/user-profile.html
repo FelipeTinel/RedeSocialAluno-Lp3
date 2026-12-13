@@ -1,49 +1,83 @@
-<main class="profile-page">
-  <section class="profile-card" aria-labelledby="profile-name">
-    <div class="profile-cover" aria-hidden="true"></div>
+<main class="flex min-h-screen items-center justify-center bg-[#f4f3ff] px-4 py-8 sm:px-6 lg:px-8">
+  <section
+    class="w-full max-w-3xl overflow-hidden rounded-[2rem] bg-white p-3 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.22)] sm:p-4"
+    aria-labelledby="profile-name"
+  >
+    <div
+      class="h-32 w-full rounded-[1.5rem] bg-[#160b8a] sm:h-36"
+      style="background-image: radial-gradient(circle at 12% 10%, #a5f3fc 0%, transparent 45%), radial-gradient(circle at 88% 12%, #d8b4fe 0%, transparent 48%), radial-gradient(circle at 82% 62%, #e0f2fe 0%, transparent 52%), radial-gradient(circle at 22% 58%, #1e1b9b 0%, transparent 58%), radial-gradient(circle at 50% 95%, #7c6cf6 0%, transparent 60%);"
+      aria-hidden="true"
+    ></div>
 
-    <div class="profile-content">
-      <header class="profile-header">
-        @if (profile().avatarUrl) {
-          <img
-            class="profile-avatar"
-            [src]="profile().avatarUrl"
-            [alt]="profile().name"
-          />
-        } @else {
-          <div class="profile-avatar" aria-hidden="true">
-            {{ profile().name.slice(0, 1).toUpperCase() }}
+    <div class="px-5 pb-6 pt-4 sm:px-8 sm:pb-8">
+      @if (profile(); as currentProfile) {
+        <header class="-mt-14 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-end sm:gap-5">
+          @if (currentProfile.avatarUrl) {
+            <img
+              class="h-24 w-24 shrink-0 rounded-2xl border-4 border-white bg-indigo-50 object-cover shadow-md sm:h-28 sm:w-28"
+              [src]="currentProfile.avatarUrl"
+              [alt]="currentProfile.name"
+            />
+          } @else {
+            <div
+              class="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border-4 border-white bg-gradient-to-br from-[#4f46e5] to-[#513cff] text-3xl font-extrabold text-white shadow-md sm:h-28 sm:w-28"
+              aria-hidden="true"
+            >
+              {{ currentProfile.name.slice(0, 1).toUpperCase() }}
+            </div>
+          }
+
+          <div class="min-w-0 flex-1">
+            <h1
+              id="profile-name"
+              class="mt-0.5 truncate text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"
+            >
+              {{ currentProfile.name }}
+            </h1>
+            <p class="mt-1 text-xs font-medium text-slate-500">
+              Matrícula {{ currentProfile.registration }}
+            </p>
           </div>
-        }
+        </header>
 
-        <div class="profile-identity">
-          <p class="profile-label">Student profile</p>
-          <h1 id="profile-name">{{ profile().name }}</h1>
-          <p class="profile-registration">
-            Registration {{ profile().registration }}
-          </p>
-        </div>
-      </header>
+        <p class="profile-bio mt-5 rounded-xl border border-slate-100 bg-[#f4f3ff]/60 px-4 py-3 text-sm leading-relaxed text-slate-600">
+          {{ currentProfile.bio || 'Nenhuma biografia adicionada ainda.' }}
+        </p>
 
-      <p class="profile-bio">
-        {{ profile().bio || 'No bio has been added yet.' }}
-      </p>
+        <ul
+          class="mt-4 flex flex-wrap gap-2.5"
+          aria-label="Informações acadêmicas"
+        >
+          <li class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800">
+            {{ currentProfile.course }}
+          </li>
+          <li class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800">
+            {{ currentProfile.semester }}º semestre
+          </li>
+        </ul>
 
-      <ul class="profile-details" aria-label="Academic information">
-        <li>{{ profile().course }}</li>
-        <li>Semester {{ profile().semester }}</li>
-      </ul>
-
-      <dl class="profile-stats" aria-label="Profile statistics">
-        <div class="profile-stat">
-          <dt>Followers</dt>
-          <dd>{{ profile().followersCount }}</dd>
-        </div>
-        <div class="profile-stat">
-          <dt>Following</dt>
-          <dd>{{ profile().followingCount }}</dd>
-        </div>
-      </dl>
+        <dl
+          class="profile-stats mt-6 grid grid-cols-2 gap-3.5 border-t border-slate-200/80 pt-5"
+          aria-label="Estatísticas do perfil"
+        >
+          <div class="rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5">
+            <dt class="text-xs font-medium text-slate-500">Seguidores</dt>
+            <dd class="mt-1 text-xl font-extrabold tracking-tight text-slate-900">
+              {{ currentProfile.followersCount }}
+            </dd>
+          </div>
+          <div class="rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5">
+            <dt class="text-xs font-medium text-slate-500">Seguindo</dt>
+            <dd class="mt-1 text-xl font-extrabold tracking-tight text-slate-900">
+              {{ currentProfile.followingCount }}
+            </dd>
+          </div>
+        </dl>
+      } @else {
+        <p class="py-6 text-sm text-slate-500">
+          Nenhum perfil disponível no momento.
+        </p>
+      }
     </div>
   </section>
 </main>
