@@ -11,7 +11,6 @@ describe('Register', () => {
   let authServiceMock: { register: ReturnType<typeof vi.fn> };
 
   const sampleResponse: AuthResponseDTO = {
-    accessToken: 'jwt-token',
     student: {
       id: 1,
       registration: '202610001',

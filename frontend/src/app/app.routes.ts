@@ -1,8 +1,15 @@
 import { Routes } from '@angular/router';
 import { Login } from './features/auth/components/login/login';
 import { Register } from './features/auth/components/register/register';
+import { StudyGroupDetail } from './features/study-groups/components/study-group-detail/study-group-detail';
+import { StudyGroupForm } from './features/study-groups/components/study-group-form/study-group-form';
+import { StudyGroupList } from './features/study-groups/components/study-group-list/study-group-list';
 
 export const routes: Routes = [
   { path: 'login', component: Login },
   { path: 'register', component: Register },
+  { path: 'study-groups', component: StudyGroupList },
+  { path: 'study-groups/new', component: StudyGroupForm },
+  { path: 'study-groups/edit/:id', component: StudyGroupForm },
+  { path: 'study-groups/:id', component: StudyGroupDetail },
 ];

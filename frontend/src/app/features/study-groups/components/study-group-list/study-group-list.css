@@ -1,0 +1,24 @@
+.page {
+  background-color: #f5f3ff;
+}
+
+.card {
+  box-shadow: 0 20px 50px -20px rgba(79, 70, 229, 0.18);
+}
+
+.cover {
+  background-color: #180a9d;
+  background-image:
+    radial-gradient(circle at 12% 15%, #bdd8fc 0%, transparent 48%),
+    radial-gradient(circle at 88% 18%, #d0b0fc 0%, transparent 50%),
+    radial-gradient(circle at 52% 95%, #626ee5 0%, transparent 60%);
+}
+
+.btn-main {
+  background-image: linear-gradient(to right, #4f46e5, #513cff);
+  box-shadow: 0 10px 22px -8px rgba(81, 60, 255, 0.55);
+}
+
+.btn-main:hover:not(:disabled) {
+  filter: brightness(1.06);
+}

@@ -1,0 +1,217 @@
+<main class="page min-h-screen px-4 py-8 sm:px-6">
+  <div class="mx-auto max-w-5xl space-y-6">
+    <header
+      class="card flex flex-col justify-between gap-4 rounded-3xl bg-white p-6 sm:flex-row sm:items-center sm:p-8"
+    >
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-[#513cff]">Grupos de estudo</p>
+        <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+          Conecte-se por disciplina
+        </h1>
+        <p class="mt-1 text-sm text-slate-500">
+          Encontre grupos da sua turma, participe do chat e compartilhe materiais.
+        </p>
+      </div>
+
+      @if (isAuthenticated()) {
+        <a
+          routerLink="/study-groups/new"
+          class="btn-main inline-flex shrink-0 items-center justify-center rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition"
+        >
+          Novo grupo
+        </a>
+      } @else {
+        <a
+          routerLink="/login"
+          class="inline-flex shrink-0 items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-[#513cff] transition hover:bg-indigo-100"
+        >
+          Entrar para criar grupo
+        </a>
+      }
+    </header>
+
+    <form
+      class="card flex flex-col gap-2.5 rounded-2xl bg-white p-4 sm:flex-row"
+      (ngSubmit)="loadGroups()"
+      novalidate
+    >
+      <label for="subject-filter" class="sr-only">Filtrar por disciplina</label>
+      <input
+        id="subject-filter"
+        type="text"
+        [formControl]="subjectControl"
+        placeholder="Filtrar por disciplina..."
+        class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-[#513cff] focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+      />
+
+      <div class="flex gap-2">
+        <button
+          type="submit"
+          class="btn-main flex-1 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition sm:flex-none"
+        >
+          Buscar
+        </button>
+
+        @if (subjectControl.value.trim()) {
+          <button
+            type="button"
+            (click)="clearFilter()"
+            class="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+          >
+            Limpar
+          </button>
+        }
+      </div>
+    </form>
+
+    @if (errorMessage()) {
+      <div
+        class="flex items-start justify-between gap-2 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        role="alert"
+      >
+        <span>{{ errorMessage() }}</span>
+        <button
+          type="button"
+          class="shrink-0 rounded p-0.5 text-red-500 hover:bg-red-100"
+          aria-label="Fechar mensagem de erro"
+          (click)="errorMessage.set(null)"
+        >
+          ✕
+        </button>
+      </div>
+    }
+
+    @if (feedbackMessage()) {
+      <div
+        class="flex items-start justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+        role="status"
+      >
+        <span>{{ feedbackMessage() }}</span>
+        <button
+          type="button"
+          class="shrink-0 rounded p-0.5 text-emerald-600 hover:bg-emerald-100"
+          aria-label="Fechar mensagem"
+          (click)="feedbackMessage.set(null)"
+        >
+          ✕
+        </button>
+      </div>
+    }
+
+    @if (isLoading()) {
+      <div
+        class="card flex items-center justify-center gap-2 rounded-3xl bg-white py-14 text-sm text-slate-500"
+        role="status"
+      >
+        <span
+          class="h-4 w-4 animate-spin rounded-full border-2 border-indigo-200 border-t-[#513cff]"
+          aria-hidden="true"
+        ></span>
+        Carregando grupos...
+      </div>
+    } @else if (groups().length === 0) {
+      <div class="card rounded-3xl bg-white px-6 py-14 text-center">
+        <p class="text-base font-bold text-slate-900">Nenhum grupo encontrado</p>
+        <p class="mt-1 text-sm text-slate-500">
+          @if (subjectControl.value.trim()) {
+            Nenhum grupo cadastrado para "{{ subjectControl.value.trim() }}".
+          } @else {
+            Ainda não há grupos de estudo cadastrados.
+          }
+        </p>
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        @for (group of groups(); track group.id) {
+          <article
+            class="card flex flex-col overflow-hidden rounded-3xl border border-indigo-100/80 bg-white transition hover:-translate-y-0.5"
+          >
+            <a [routerLink]="['/study-groups', group.id]" class="block">
+              @if (group.imageUrl) {
+                <img
+                  [src]="group.imageUrl"
+                  [alt]="'Capa do grupo ' + group.name"
+                  class="h-36 w-full object-cover"
+                />
+              } @else {
+                <div class="cover flex h-36 w-full items-end p-4 text-white">
+                  <span class="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
+                    {{ group.subject }}
+                  </span>
+                </div>
+              }
+            </a>
+
+            <div class="flex flex-1 flex-col p-5">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="rounded-full bg-indigo-50 px-2.5 py-1 font-semibold text-[#513cff]">
+                  {{ group.subject }}
+                </span>
+                <span class="font-medium text-slate-500">
+                  {{ group.membersCount }} {{ group.membersCount === 1 ? 'membro' : 'membros' }}
+                </span>
+              </div>
+
+              <a
+                [routerLink]="['/study-groups', group.id]"
+                class="mt-2.5 text-lg font-bold text-slate-900 transition hover:text-[#513cff]"
+              >
+                {{ group.name }}
+              </a>
+
+              <p class="mt-1.5 line-clamp-2 flex-1 text-sm text-slate-500">
+                {{ group.description || 'Sem descrição.' }}
+              </p>
+
+              <div class="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3.5">
+                <div class="flex min-w-0 items-center gap-2">
+                  <div
+                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-[#180a9d]"
+                    aria-hidden="true"
+                  >
+                    {{ getInitials(group.creator.name) }}
+                  </div>
+                  <span class="truncate text-xs text-slate-500">{{ group.creator.name }}</span>
+                </div>
+
+                <div class="flex shrink-0 items-center gap-2">
+                  <a
+                    [routerLink]="['/study-groups', group.id]"
+                    class="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                  >
+                    Abrir
+                  </a>
+
+                  @if (isAuthenticated() && !isCreator(group)) {
+                    <button
+                      type="button"
+                      [disabled]="busyGroupId() === group.id"
+                      (click)="toggleMembership(group)"
+                      class="rounded-xl px-3 py-1.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
+                      [class.bg-[#513cff]]="!group.joinedByMe"
+                      [class.text-white]="!group.joinedByMe"
+                      [class.hover:bg-[#4330e6]]="!group.joinedByMe"
+                      [class.border]="group.joinedByMe"
+                      [class.border-slate-200]="group.joinedByMe"
+                      [class.text-slate-600]="group.joinedByMe"
+                      [class.hover:bg-red-50]="group.joinedByMe"
+                      [class.hover:text-red-600]="group.joinedByMe"
+                    >
+                      @if (busyGroupId() === group.id) {
+                        ...
+                      } @else if (group.joinedByMe) {
+                        Sair
+                      } @else {
+                        Entrar
+                      }
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </div>
+</main>
