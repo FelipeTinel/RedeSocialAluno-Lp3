@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.redesocial.backend.dto.student.StudentSummaryDTO;
+import com.redesocial.backend.dto.studygroup.StudyGroupChatEventDTO;
 import com.redesocial.backend.dto.studygroup.StudyGroupMessageRequestDTO;
 import com.redesocial.backend.dto.studygroup.StudyGroupMessageResponseDTO;
 import com.redesocial.backend.model.Student;
@@ -16,6 +17,7 @@ import com.redesocial.backend.model.StudyGroupMessage;
 import com.redesocial.backend.repository.StudentRepository;
 import com.redesocial.backend.repository.StudyGroupMessageRepository;
 import com.redesocial.backend.repository.StudyGroupRepository;
+import com.redesocial.backend.websocket.ChatWebSocketHandler;
 
 @Service
 public class StudyGroupMessageService {
@@ -23,15 +25,17 @@ public class StudyGroupMessageService {
     private final StudyGroupMessageRepository messageRepository;
     private final StudyGroupRepository studyGroupRepository;
     private final StudentRepository studentRepository;
+    private final ChatWebSocketHandler chatWebSocketHandler;
 
     public StudyGroupMessageService(
         StudyGroupMessageRepository messageRepository,
         StudyGroupRepository studyGroupRepository,
-        StudentRepository studentRepository
+        StudentRepository studentRepository, ChatWebSocketHandler chatWebSocketHandler
     ) {
         this.messageRepository = messageRepository;
         this.studyGroupRepository = studyGroupRepository;
         this.studentRepository = studentRepository;
+        this.chatWebSocketHandler = chatWebSocketHandler;
     }
 
     @Transactional(readOnly = true)
@@ -71,7 +75,18 @@ public class StudyGroupMessageService {
         message.setSender(sender);
 
         StudyGroupMessage saved = messageRepository.save(message);
-        return toResponse(saved);
+        StudyGroupMessageResponseDTO response = toResponse(saved);
+
+        List<Long> memberIds = group.getMembers().stream()
+            .map(Student::getId)
+            .toList();
+
+        chatWebSocketHandler.broadcastToGroupMembers(
+            memberIds,
+            StudyGroupChatEventDTO.created(response)
+        );
+
+        return response;
     }
 
     @Transactional
@@ -93,7 +108,16 @@ public class StudyGroupMessageService {
             );
         }
 
+        List<Long> memberIds = message.getStudyGroup().getMembers().stream()
+            .map(Student::getId)
+            .toList();
+
         messageRepository.delete(message);
+
+        chatWebSocketHandler.broadcastToGroupMembers(
+            memberIds,
+            StudyGroupChatEventDTO.deleted(groupId, messageId)
+        );
     }
 
     private StudyGroup findGroupOrThrow(Long groupId) {

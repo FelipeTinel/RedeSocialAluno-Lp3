@@ -44,6 +44,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/auth/**").permitAll()
                 .requestMatchers("/h2-console/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/study-groups/*/messages").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/posts/**", "/api/study-groups/**").permitAll()
                 .anyRequest().authenticated()
             )

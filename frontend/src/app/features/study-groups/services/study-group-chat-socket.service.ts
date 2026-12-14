@@ -1,0 +1,64 @@
+import { Injectable } from '@angular/core';
+import { Subject } from 'rxjs';
+import { environment } from '../../../../environments/environment';
+import type { StudyGroupChatEventDTO } from '../dtos/study-group.dto';
+
+@Injectable({ providedIn: 'root' })
+export class StudyGroupChatSocketService {
+  private socket: WebSocket | null = null;
+  private readonly eventsSubject = new Subject<StudyGroupChatEventDTO>();
+
+  readonly events$ = this.eventsSubject.asObservable();
+
+  connect(): void {
+    if (
+      this.socket &&
+      (this.socket.readyState === WebSocket.OPEN || this.socket.readyState === WebSocket.CONNECTING)
+    ) {
+      return;
+    }
+
+    const ws = new WebSocket(`${this.resolveWsBaseUrl()}/chat`);
+
+    ws.onmessage = (event: MessageEvent<string>) => {
+      try {
+        const parsed = JSON.parse(event.data) as Partial<StudyGroupChatEventDTO>;
+        if (parsed.type === 'MESSAGE_CREATED' || parsed.type === 'MESSAGE_DELETED') {
+          this.eventsSubject.next(parsed as StudyGroupChatEventDTO);
+        }
+      } catch {
+        if (environment.enableDebugLogs) {
+          console.warn('Payload WebSocket inválido:', event.data);
+        }
+      }
+    };
+
+    ws.onclose = () => {
+      if (this.socket === ws) {
+        this.socket = null;
+      }
+    };
+
+    ws.onerror = () => {
+      ws.close();
+    };
+
+    this.socket = ws;
+  }
+
+  disconnect(): void {
+    if (this.socket) {
+      const ws = this.socket;
+      this.socket = null;
+      ws.close();
+    }
+  }
+
+  private resolveWsBaseUrl(): string {
+    if (environment.wsUrl.startsWith('ws://') || environment.wsUrl.startsWith('wss://')) {
+      return environment.wsUrl;
+    }
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${protocol}//${window.location.host}${environment.wsUrl}`;
+  }
+}

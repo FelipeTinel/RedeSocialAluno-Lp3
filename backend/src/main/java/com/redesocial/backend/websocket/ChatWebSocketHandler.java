@@ -1,6 +1,7 @@
 package com.redesocial.backend.websocket;
 
 import java.io.IOException;
+import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -13,12 +14,14 @@ import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
 import com.redesocial.backend.dto.chat.ChatMessageRequestDTO;
 import com.redesocial.backend.dto.chat.ChatMessageResponseDTO;
+import com.redesocial.backend.dto.studygroup.StudyGroupChatEventDTO;
 import com.redesocial.backend.model.Student;
 import com.redesocial.backend.repository.StudentRepository;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @Component
 public class ChatWebSocketHandler extends TextWebSocketHandler {
@@ -121,7 +124,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
             .add(studentId);
     }
 
-    private void sendToUser(Long userId, ChatMessageResponseDTO payload) {
+    private void sendToUser(Long userId, Object payload) {
         Set<WebSocketSession> sessions = sessionsByUserId.get(userId);
         if (sessions == null || sessions.isEmpty()) {
             return;
@@ -167,5 +170,13 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
         return studentRepository.findById(senderId)
             .map(Student::getName)
             .orElse("Estudante #" + senderId);
+    }
+
+    public void broadcastToGroupMembers(Collection<Long> memberIds, StudyGroupChatEventDTO event){
+        if(memberIds == null || memberIds.isEmpty()) return;
+        
+        for(Long memberId : memberIds){
+            sendToUser(memberId, event);
+        }
     }
 }

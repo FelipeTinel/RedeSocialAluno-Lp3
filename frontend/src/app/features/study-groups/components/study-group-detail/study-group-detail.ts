@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Subscription, finalize, interval } from 'rxjs';
+import { Subscription, finalize } from 'rxjs';
 import { AuthService } from '../../../auth/services/auth.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import type { StudentSummaryDTO } from '../../../../shared/dtos/student.dto';
@@ -10,10 +10,12 @@ import { nonBlankValidator } from '../../../../shared/utils/form-validators.util
 import { extractApiErrorMessage } from '../../../../shared/utils/http-error.util';
 import { getInitials } from '../../../../shared/utils/initials.util';
 import type {
+  StudyGroupChatEventDTO,
   StudyGroupMessageResponseDTO,
   StudyGroupPostResponseDTO,
   StudyGroupResponseDTO,
 } from '../../dtos/study-group.dto';
+import { StudyGroupChatSocketService } from '../../services/study-group-chat-socket.service';
 import { StudyGroupService } from '../../services/study-group.service';
 
 export type StudyGroupTab = 'chat' | 'posts' | 'members';
@@ -30,9 +32,10 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly fb = inject(FormBuilder);
   private readonly studyGroupService = inject(StudyGroupService);
+  private readonly chatSocketService = inject(StudyGroupChatSocketService);
   private readonly authService = inject(AuthService);
 
-  private chatPollingSub: Subscription | null = null;
+  private chatSocketSub: Subscription | null = null;
 
   readonly isAuthenticated = this.authService.isAuthenticated;
   readonly currentStudent = this.authService.currentStudent;
@@ -89,7 +92,7 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.stopChatPolling();
+    this.stopChatSocket();
   }
 
   setTab(tab: StudyGroupTab): void {
@@ -111,10 +114,10 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
 
           if (group.joinedByMe) {
             this.loadMessages(group.id);
-            this.startChatPolling(group.id);
+            this.startChatSocket(group.id);
           } else {
             this.messages.set([]);
-            this.stopChatPolling();
+            this.stopChatSocket();
           }
         },
         error: (err) => {
@@ -202,11 +205,11 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
 
           if (updated.joinedByMe) {
             this.loadMessages(updated.id);
-            this.startChatPolling(updated.id);
+            this.startChatSocket(updated.id);
             this.feedbackMessage.set('Você entrou no grupo!');
           } else {
             this.messages.set([]);
-            this.stopChatPolling();
+            this.stopChatSocket();
             this.feedbackMessage.set('Você saiu do grupo.');
           }
         },
@@ -234,7 +237,9 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
       .pipe(finalize(() => this.isSendingMessage.set(false)))
       .subscribe({
         next: (created) => {
-          this.messages.update((list) => [...list, created]);
+          this.messages.update((list) =>
+            list.some((item) => item.id === created.id) ? list : [...list, created]
+          );
           this.messageForm.reset({ content: '' });
         },
         error: (err) => {
@@ -348,17 +353,32 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
       });
   }
 
-  private startChatPolling(groupId: number): void {
-    this.stopChatPolling();
-    this.chatPollingSub = interval(5000).subscribe(() => {
-      if (this.activeTab() === 'chat' && this.group()?.joinedByMe) {
-        this.loadMessages(groupId, true);
-      }
+  private startChatSocket(groupId: number): void {
+    this.stopChatSocket();
+    this.chatSocketService.connect();
+    this.chatSocketSub = this.chatSocketService.events$.subscribe((event) => {
+      this.handleChatEvent(groupId, event);
     });
   }
 
-  private stopChatPolling(): void {
-    this.chatPollingSub?.unsubscribe();
-    this.chatPollingSub = null;
+  private stopChatSocket(): void {
+    this.chatSocketSub?.unsubscribe();
+    this.chatSocketSub = null;
+    this.chatSocketService.disconnect();
+  }
+
+  private handleChatEvent(groupId: number, event: StudyGroupChatEventDTO): void {
+    if (event.groupId !== groupId) {
+      return;
+    }
+
+    if (event.type === 'MESSAGE_CREATED' && event.message) {
+      const created = event.message;
+      this.messages.update((list) =>
+        list.some((item) => item.id === created.id) ? list : [...list, created]
+      );
+    } else if (event.type === 'MESSAGE_DELETED') {
+      this.messages.update((list) => list.filter((item) => item.id !== event.messageId));
+    }
   }
 }

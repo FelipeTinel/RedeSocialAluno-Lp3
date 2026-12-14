@@ -30,6 +30,14 @@ export interface StudyGroupMessageRequestDTO {
   content: string;
 }
 
+export type StudyGroupChatEventType = 'MESSAGE_CREATED' | 'MESSAGE_DELETED';
+export interface StudyGroupChatEventDTO {
+  type: StudyGroupChatEventType;
+  groupId: number;
+  messageId: number;
+  message: StudyGroupMessageResponseDTO | null;
+}
+
 export interface StudyGroupMessageResponseDTO {
   id: number;
   studyGroupId: number;
