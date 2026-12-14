@@ -3,9 +3,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import type { StudentProfileResponseDTO } from './features/students/dtos/student-profile.dto';
+import { UserProfile } from './features/students/components/user-profile/user-profile';
+import { NotificationList } from './features/notification/components/notification-list/notification-list';
 
 @Component({
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, UserProfile, NotificationList],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
