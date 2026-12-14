@@ -27,11 +27,11 @@ public record StudentUpdateRequestDTO(
     @Size(max=500, message="A bio não deve ultrapassar 500 caracteres")
     String bio,
 
-    @NotNull(message="O campo semestre não pode estar vazio")
-    @Min(1, message="O número mínimo de semestres é 1")
-    @Max(20, message="O número máximo de semestres é 20")
+    @NotNull(message = "O campo semestre não pode estar vazio")
+    @Min(value = 1, message = "O número mínimo de semestres é 1")
+    @Max(value = 20, message = "O número máximo de semestres é 20")
     Integer semester,
-
+    
     @NotBlank(message="O estudante deve estar em algum curso")
     @Size(max=120,message="O nome do curso não deve ultrapassar 120 caracteres")
     String course
