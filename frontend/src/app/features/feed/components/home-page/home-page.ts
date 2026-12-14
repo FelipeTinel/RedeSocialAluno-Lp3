@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { AuthService } from '../../../auth/services/auth.service';
 
 export type HomeNavSection =
   | 'posts'
@@ -23,7 +24,10 @@ interface MockPost {
 })
 export class HomePage {
   private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
 
+  protected readonly isAuthenticated = this.authService.isAuthenticated;
+  protected readonly currentStudent = this.authService.currentStudent;
   protected readonly activeSection = signal<HomeNavSection>('posts');
 
   protected readonly mockPosts: MockPost[] = [
@@ -53,6 +57,17 @@ export class HomePage {
     this.activeSection.set(section);
   }
 
+  protected logout(): void {
+    this.authService.logout().subscribe({
+      next: () => {
+        void this.router.navigate(['/login']);
+      },
+      error: () => {
+        void this.router.navigate(['/login']);
+      },
+    });
+  }
+
   protected goToLogin(): void {
     void this.router.navigate(['/login']);
   }
@@ -60,6 +75,14 @@ export class HomePage {
   protected goToRegister(): void {
     void this.router.navigate(['/register']);
   }
+
+/*  protected goToProfile(): void {
+    if (!this.isAuthenticated()) {
+      void this.router.navigate(['/login']);
+      return;
+    }
+    void this.router.navigate(['/user-profile']);
+  }*/
 
   protected goToProfile(): void {
     void this.router.navigate(['/user-profile']);
