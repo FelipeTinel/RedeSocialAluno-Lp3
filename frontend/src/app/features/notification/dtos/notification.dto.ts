@@ -2,7 +2,7 @@ export type NotificationType = "LIKE" | "COMMENT";
 
 export interface NotificationResponseDTO {
     id: number,
-    type: NotificationResponseDTO,
+    type: NotificationType,
     actorName: string,
     actorAvatarURL?: string,
     postID: number,
@@ -12,5 +12,6 @@ export interface NotificationResponseDTO {
 }
 
 export interface MarkNotificationAsReadDTO {
-    notificationId: number;
+    notificationId: number,
+    readAt: string
 }
