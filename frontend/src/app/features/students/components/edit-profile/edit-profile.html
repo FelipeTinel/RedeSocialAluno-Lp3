@@ -1,0 +1,257 @@
+<main class="flex min-h-screen items-center justify-center bg-[#f4f3ff] px-4 py-8 sm:px-6 lg:px-8">
+  <section
+    class="w-full max-w-3xl overflow-hidden rounded-[2rem] bg-white p-4 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.22)] sm:p-6"
+    aria-labelledby="edit-profile-title"
+  >
+    <header class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#4f46e5]">
+          Configurações da conta
+        </p>
+        <h1
+          id="edit-profile-title"
+          class="mt-0.5 text-2xl font-extrabold tracking-tight text-slate-900"
+        >
+          Editar perfil
+        </h1>
+      </div>
+
+      <button
+        type="button"
+        (click)="onBackClick()"
+        class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer sm:text-sm"
+      >
+        Voltar
+      </button>
+    </header>
+
+    <form (ngSubmit)="onSave()" class="mt-6 space-y-6">
+      <!-- Estilizar o perfil -->
+      <fieldset class="space-y-4 rounded-2xl border border-slate-200/80 bg-[#f4f3ff]/40 p-4 sm:p-5">
+        <legend class="px-2 text-sm font-bold text-slate-900">
+          1. Estilizar perfil
+        </legend>
+
+        <!-- Prévia do banner e avatar -->
+        <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
+          <div
+            class="h-24 w-full transition-colors sm:h-28"
+            [style.backgroundColor]="bannerColor() || '#4f46e5'"
+            aria-hidden="true"
+          ></div>
+
+          <div class="flex items-end gap-4 px-4 pb-4">
+            @if (avatarUrl()) {
+              <img
+                class="-mt-10 h-20 w-20 shrink-0 rounded-2xl border-4 border-white bg-indigo-50 object-cover shadow-sm"
+                [src]="avatarUrl()"
+                alt="Prévia da foto de perfil"
+              />
+            } @else {
+              <div
+                class="-mt-10 flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-4 border-white bg-gradient-to-br from-[#4f46e5] to-[#513cff] text-2xl font-extrabold text-white shadow-sm"
+                aria-hidden="true"
+              >
+                {{ (profile()?.name || 'A').slice(0, 1).toUpperCase() }}
+              </div>
+            }
+
+            <div class="min-w-0 pb-1">
+              <p class="truncate text-sm font-bold text-slate-900">
+                {{ profile()?.name || 'Aluno' }}
+              </p>
+              <p class="text-xs text-slate-500">
+                Prévia do banner e da foto
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              for="avatar-url"
+              class="block text-xs font-semibold text-slate-700"
+            >
+              URL da imagem de perfil
+            </label>
+            <input
+              id="avatar-url"
+              name="avatarUrl"
+              type="url"
+              [value]="avatarUrl()"
+              (input)="onAvatarUrlChange($event)"
+              placeholder="https://exemplo.com/foto.jpg"
+              class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#4f46e5]"
+            />
+          </div>
+
+          <div>
+            <label
+              for="banner-color"
+              class="block text-xs font-semibold text-slate-700"
+            >
+              Cor do banner
+            </label>
+            <div class="mt-1.5 flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2">
+              <input
+                id="banner-color"
+                name="bannerColor"
+                type="color"
+                [value]="bannerColor() || '#4f46e5'"
+                (input)="onBannerColorChange($event)"
+                class="h-8 w-12 cursor-pointer rounded border-0 bg-transparent p-0"
+              />
+              <span class="text-xs font-medium text-slate-600">
+                {{ bannerColor() || '#4f46e5' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label
+            for="profile-bio"
+            class="block text-xs font-semibold text-slate-700"
+          >
+            Descrição / biografia
+          </label>
+          <textarea
+            id="profile-bio"
+            name="bio"
+            rows="3"
+            [value]="bio()"
+            (input)="onBioChange($event)"
+            placeholder="Conte um pouco sobre você, seus interesses e projetos..."
+            class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#4f46e5]"
+          ></textarea>
+        </div>
+      </fieldset>
+
+      <!-- Edição dos dados do curso -->
+      <fieldset class="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
+        <legend class="px-2 text-sm font-bold text-slate-900">
+          2. Dados do curso
+        </legend>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div>
+            <label
+              for="student-registration"
+              class="block text-xs font-semibold text-slate-700"
+            >
+              Matrícula
+            </label>
+            <input
+              id="student-registration"
+              name="registration"
+              type="text"
+              [value]="registration()"
+              (input)="onRegistrationChange($event)"
+              placeholder="Ex.: 202400123"
+              class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#4f46e5]"
+            />
+          </div>
+
+          <div>
+            <label
+              for="student-course"
+              class="block text-xs font-semibold text-slate-700"
+            >
+              Curso
+            </label>
+            <input
+              id="student-course"
+              name="course"
+              type="text"
+              [value]="course()"
+              (input)="onCourseChange($event)"
+              placeholder="Ex.: Sistemas de Informação"
+              class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#4f46e5]"
+            />
+          </div>
+
+          <div>
+            <label
+              for="student-semester"
+              class="block text-xs font-semibold text-slate-700"
+            >
+              Semestre
+            </label>
+            <input
+              id="student-semester"
+              name="semester"
+              type="number"
+              min="1"
+              max="20"
+              [value]="semester()"
+              (input)="onSemesterChange($event)"
+              class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#4f46e5]"
+            />
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Ações de salvar/cancelar -->
+      <div class="flex flex-wrap items-center justify-end gap-3">
+        <button
+          type="button"
+          (click)="onCancel()"
+          class="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="rounded-xl bg-gradient-to-r from-[#4f46e5] to-[#513cff] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-8px_rgba(79,70,229,0.6)] transition hover:brightness-105 cursor-pointer"
+        >
+          Salvar alterações
+        </button>
+      </div>
+    </form>
+
+    <!-- Deletar perfil -->
+    <section
+      class="mt-8 rounded-2xl border border-rose-200 bg-rose-50/60 p-4 sm:p-5"
+      aria-labelledby="delete-profile-title"
+    >
+      <h2
+        id="delete-profile-title"
+        class="text-sm font-bold text-rose-900"
+      >
+        3. Deletar perfil
+      </h2>
+      <p class="mt-1 text-xs leading-relaxed text-rose-700">
+        Essa ação remove o perfil permanentemente. Confirme apenas se tiver certeza.
+      </p>
+
+      @if (!confirmDelete()) {
+        <button
+          type="button"
+          (click)="requestDelete()"
+          class="mt-3.5 rounded-xl border border-rose-300 bg-white px-4 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 cursor-pointer sm:text-sm"
+        >
+          Excluir perfil
+        </button>
+      } @else {
+        <div class="mt-3.5 flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            (click)="confirmDeleteProfile()"
+            class="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-700 cursor-pointer sm:text-sm"
+          >
+            Confirmar exclusão
+          </button>
+          <button
+            type="button"
+            (click)="cancelDelete()"
+            class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer sm:text-sm"
+          >
+            Cancelar
+          </button>
+        </div>
+      }
+    </section>
+  </section>
+</main>
+
