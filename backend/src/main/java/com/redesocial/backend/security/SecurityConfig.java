@@ -1,9 +1,14 @@
 package com.redesocial.backend.security;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -13,17 +18,21 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
+
+import com.redesocial.backend.exception.ApiErrorResponse;
+
+import jakarta.servlet.http.HttpServletResponse;
+import tools.jackson.databind.ObjectMapper;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper objectMapper) throws Exception {
         return http
             .cors(Customizer.withDefaults())
             // Em dev pode começar desabilitado; em produção com cookies, prefira CookieCsrfTokenRepository
@@ -38,8 +47,13 @@ public class SecurityConfig {
             .securityContext(context ->
                 context.securityContextRepository(securityContextRepository())
             )
-            .exceptionHandling(ex ->
-                ex.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+            .exceptionHandling(ex -> ex
+                .authenticationEntryPoint((request, response, authException) ->
+                    writeApiError(response, objectMapper, HttpStatus.UNAUTHORIZED, "Autenticação necessária")
+                )
+                .accessDeniedHandler((request, response, accessDeniedException) ->
+                    writeApiError(response, objectMapper, HttpStatus.FORBIDDEN, "Acesso negado")
+                )
             )
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/auth/**").permitAll()
@@ -75,5 +89,25 @@ public class SecurityConfig {
     @Bean
     public HttpSessionEventPublisher httpSessionEventPublisher() {
         return new HttpSessionEventPublisher();
+    }
+
+    private void writeApiError(
+        HttpServletResponse response,
+        ObjectMapper objectMapper,
+        HttpStatus status,
+        String message
+    ) throws IOException {
+        response.setStatus(status.value());
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+
+        ApiErrorResponse body = new ApiErrorResponse(
+            status.value(),
+            status.getReasonPhrase(),
+            message,
+            null,
+            LocalDateTime.now()
+        );
+        objectMapper.writeValue(response.getWriter(), body);
     }
 }

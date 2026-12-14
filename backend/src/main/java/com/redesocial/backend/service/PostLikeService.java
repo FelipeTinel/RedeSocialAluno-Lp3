@@ -1,11 +1,12 @@
 package com.redesocial.backend.service;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.redesocial.backend.dto.post.PostLikeResponseDTO;
+import com.redesocial.backend.exception.ConflictException;
+import com.redesocial.backend.exception.ResourceNotFoundException;
+import com.redesocial.backend.exception.StudentNotFoundException;
 import com.redesocial.backend.model.Post;
 import com.redesocial.backend.model.PostLike;
 import com.redesocial.backend.model.Student;
@@ -33,14 +34,14 @@ public class PostLikeService {
     @Transactional
     public PostLikeResponseDTO like(Long postId, Long studentId) {
         Post post = postRepository.findById(postId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Postagem não encontrada"));
+            .orElseThrow(() -> new ResourceNotFoundException("Postagem não encontrada"));
 
         Student student = studentRepository.findById(studentId)
             .filter(s -> s.getDeletedAt() == null)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Aluno não encontrado"));
+            .orElseThrow(StudentNotFoundException::new);
 
         if (postLikeRepository.existsByPostIdAndStudentId(postId, studentId)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Você já curtiu esta postagem");
+            throw new ConflictException("Você já curtiu esta postagem");
         }
 
         PostLike like = new PostLike();
@@ -55,11 +56,11 @@ public class PostLikeService {
     @Transactional
     public PostLikeResponseDTO unlike(Long postId, Long studentId) {
         if (!postRepository.existsById(postId)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Postagem não encontrada");
+            throw new ResourceNotFoundException("Postagem não encontrada");
         }
 
         PostLike like = postLikeRepository.findByPostIdAndStudentId(postId, studentId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Você ainda não curtiu esta postagem"));
+            .orElseThrow(() -> new ResourceNotFoundException("Você ainda não curtiu esta postagem"));
 
         postLikeRepository.delete(like);
 

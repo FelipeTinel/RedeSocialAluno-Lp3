@@ -5,15 +5,17 @@ import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.redesocial.backend.dto.student.StudentSummaryDTO;
 import com.redesocial.backend.dto.studygroup.StudyGroupMembershipResponseDTO;
 import com.redesocial.backend.dto.studygroup.StudyGroupRequestDTO;
 import com.redesocial.backend.dto.studygroup.StudyGroupResponseDTO;
+import com.redesocial.backend.exception.ConflictException;
+import com.redesocial.backend.exception.ForbiddenActionException;
+import com.redesocial.backend.exception.ResourceNotFoundException;
+import com.redesocial.backend.exception.StudentNotFoundException;
 import com.redesocial.backend.model.Student;
 import com.redesocial.backend.model.StudyGroup;
 import com.redesocial.backend.repository.StudentRepository;
@@ -79,10 +81,7 @@ public class StudyGroupService {
         StudyGroup group = findGroupOrThrow(groupId);
 
         if (!group.getCreator().getId().equals(currentStudentId)) {
-            throw new ResponseStatusException(
-                HttpStatus.FORBIDDEN,
-                "Apenas o criador pode editar este grupo de estudo"
-            );
+            throw new ForbiddenActionException("Apenas o criador pode editar este grupo de estudo");
         }
 
         group.setName(dto.name().trim());
@@ -99,10 +98,7 @@ public class StudyGroupService {
         StudyGroup group = findGroupOrThrow(groupId);
 
         if (!group.getCreator().getId().equals(currentStudentId)) {
-            throw new ResponseStatusException(
-                HttpStatus.FORBIDDEN,
-                "Apenas o criador pode excluir este grupo de estudo"
-            );
+            throw new ForbiddenActionException("Apenas o criador pode excluir este grupo de estudo");
         }
 
         studyGroupRepository.delete(group);
@@ -114,10 +110,7 @@ public class StudyGroupService {
         Student student = findActiveStudentOrThrow(currentStudentId);
 
         if (studyGroupRepository.existsByIdAndMembersId(groupId, currentStudentId)) {
-            throw new ResponseStatusException(
-                HttpStatus.CONFLICT,
-                "Você já participa deste grupo de estudo"
-            );
+            throw new ConflictException("Você já participa deste grupo de estudo");
         }
 
         group.getMembers().add(student);
@@ -131,17 +124,11 @@ public class StudyGroupService {
         findActiveStudentOrThrow(currentStudentId);
 
         if (!studyGroupRepository.existsByIdAndMembersId(groupId, currentStudentId)) {
-            throw new ResponseStatusException(
-                HttpStatus.CONFLICT,
-                "Você não participa deste grupo de estudo"
-            );
+            throw new ConflictException("Você não participa deste grupo de estudo");
         }
 
         if (group.getCreator().getId().equals(currentStudentId)) {
-            throw new ResponseStatusException(
-                HttpStatus.CONFLICT,
-                "O criador não pode sair do próprio grupo; exclua o grupo se desejar"
-            );
+            throw new ConflictException("O criador não pode sair do próprio grupo; exclua o grupo se desejar");
         }
 
         group.getMembers().removeIf(member -> member.getId().equals(currentStudentId));
@@ -170,13 +157,13 @@ public class StudyGroupService {
 
     private StudyGroup findGroupOrThrow(Long groupId) {
         return studyGroupRepository.findById(groupId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Grupo de estudo não encontrado"));
+            .orElseThrow(() -> new ResourceNotFoundException("Grupo de estudo não encontrado"));
     }
 
     private Student findActiveStudentOrThrow(Long studentId) {
         return studentRepository.findById(studentId)
             .filter(student -> student.getDeletedAt() == null)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Aluno não encontrado"));
+            .orElseThrow(StudentNotFoundException::new);
     }
 
     private String normalizeOptionalText(String value) {

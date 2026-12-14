@@ -2,14 +2,15 @@ package com.redesocial.backend.service;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.redesocial.backend.dto.post.PostRequestDTO;
 import com.redesocial.backend.dto.post.PostResponseDTO;
 import com.redesocial.backend.dto.student.StudentSummaryDTO;
+import com.redesocial.backend.exception.ForbiddenActionException;
+import com.redesocial.backend.exception.ResourceNotFoundException;
+import com.redesocial.backend.exception.StudentNotFoundException;
 import com.redesocial.backend.model.Post;
 import com.redesocial.backend.model.Student;
 import com.redesocial.backend.repository.CommentRepository;
@@ -41,7 +42,7 @@ public class PostService {
     public PostResponseDTO create(Long authorId, PostRequestDTO dto) {
         Student author = studentRepository.findById(authorId)
             .filter(student -> student.getDeletedAt() == null)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Aluno não encontrado"));
+            .orElseThrow(StudentNotFoundException::new);
 
         Post post = new Post();
         post.setContent(dto.content().trim());
@@ -76,7 +77,7 @@ public class PostService {
 
         // RN01: somente o autor pode editar sua postagem
         if (!post.getAuthor().getId().equals(currentStudentId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Apenas o autor pode editar esta postagem");
+            throw new ForbiddenActionException("Apenas o autor pode editar esta postagem");
         }
 
         // RNF27: atualiza apenas os campos editáveis
@@ -93,7 +94,7 @@ public class PostService {
 
         // RN01: somente o autor pode excluir sua postagem
         if (!post.getAuthor().getId().equals(currentStudentId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Apenas o autor pode excluir esta postagem");
+            throw new ForbiddenActionException("Apenas o autor pode excluir esta postagem");
         }
 
         // RN05: CascadeType.ALL + orphanRemoval remove comentários e curtidas automaticamente
@@ -102,7 +103,7 @@ public class PostService {
 
     private Post findPostOrThrow(Long id) {
         return postRepository.findById(id)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Postagem não encontrada"));
+            .orElseThrow(() -> new ResourceNotFoundException("Postagem não encontrada"));
     }
 
     private String normalizeImageUrl(String imageUrl) {

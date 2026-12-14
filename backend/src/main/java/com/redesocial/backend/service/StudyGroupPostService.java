@@ -2,14 +2,15 @@ package com.redesocial.backend.service;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.redesocial.backend.dto.post.PostRequestDTO;
 import com.redesocial.backend.dto.student.StudentSummaryDTO;
 import com.redesocial.backend.dto.studygroup.StudyGroupPostResponseDTO;
+import com.redesocial.backend.exception.ForbiddenActionException;
+import com.redesocial.backend.exception.ResourceNotFoundException;
+import com.redesocial.backend.exception.StudentNotFoundException;
 import com.redesocial.backend.model.Post;
 import com.redesocial.backend.model.Student;
 import com.redesocial.backend.model.StudyGroup;
@@ -54,13 +55,10 @@ public class StudyGroupPostService {
         StudyGroup group = findGroupOrThrow(groupId);
         Student author = studentRepository.findById(studentId)
             .filter(student -> student.getDeletedAt() == null)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Aluno não encontrado"));
+            .orElseThrow(StudentNotFoundException::new);
 
         if (!studyGroupRepository.existsByIdAndMembersId(groupId, studentId)) {
-            throw new ResponseStatusException(
-                HttpStatus.FORBIDDEN,
-                "Apenas membros podem publicar neste grupo de estudo"
-            );
+            throw new ForbiddenActionException("Apenas membros podem publicar neste grupo de estudo");
         }
 
         Post post = new Post();
@@ -75,7 +73,7 @@ public class StudyGroupPostService {
 
     private StudyGroup findGroupOrThrow(Long groupId) {
         return studyGroupRepository.findById(groupId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Grupo de estudo não encontrado"));
+            .orElseThrow(() -> new ResourceNotFoundException("Grupo de estudo não encontrado"));
     }
 
     private String normalizeImageUrl(String imageUrl) {

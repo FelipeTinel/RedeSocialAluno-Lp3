@@ -1,6 +1,5 @@
 package com.redesocial.backend.service;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -10,12 +9,13 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.redesocial.backend.dto.student.AuthResponseDTO;
 import com.redesocial.backend.dto.student.LoginRequestDTO;
 import com.redesocial.backend.dto.student.RegisterRequestDTO;
 import com.redesocial.backend.dto.student.StudentSummaryDTO;
+import com.redesocial.backend.exception.ConflictException;
+import com.redesocial.backend.exception.UnauthorizedException;
 import com.redesocial.backend.model.Student;
 import com.redesocial.backend.repository.StudentRepository;
 import com.redesocial.backend.security.StudentUserDetails;
@@ -49,10 +49,10 @@ public class AuthService {
         HttpServletResponse response
     ) {
         if (studentRepository.existsByEmail(dto.email())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email já cadastrado");
+            throw new ConflictException("Email já cadastrado");
         }
         if (studentRepository.existsByRegistration(dto.registration())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Matrícula já cadastrada");
+            throw new ConflictException("Matrícula já cadastrada");
         }
 
         Student student = new Student();
@@ -83,19 +83,19 @@ public class AuthService {
         );
 
         Student student = studentRepository.findById(user.getId())
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciais inválidas"));
+            .orElseThrow(() -> new UnauthorizedException("Credenciais inválidas"));
 
         return new AuthResponseDTO(toSummary(student));
     }
 
     public AuthResponseDTO me(StudentUserDetails user) {
         if (user == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sessão não autenticada");
+            throw new UnauthorizedException("Sessão não autenticada");
         }
 
         Student student = studentRepository.findById(user.getId())
             .filter(s -> s.getDeletedAt() == null)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuário não encontrado"));
+            .orElseThrow(() -> new UnauthorizedException("Usuário não encontrado"));
 
         return new AuthResponseDTO(toSummary(student));
     }
@@ -118,7 +118,7 @@ public class AuthService {
 
             return (StudentUserDetails) authentication.getPrincipal();
         } catch (AuthenticationException e) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciais inválidas");
+            throw new UnauthorizedException("Credenciais inválidas");
         }
     }
 

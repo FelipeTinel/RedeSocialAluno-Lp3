@@ -2,15 +2,16 @@ package com.redesocial.backend.service;
 
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.redesocial.backend.dto.student.StudentSummaryDTO;
 import com.redesocial.backend.dto.studygroup.StudyGroupChatEventDTO;
 import com.redesocial.backend.dto.studygroup.StudyGroupMessageRequestDTO;
 import com.redesocial.backend.dto.studygroup.StudyGroupMessageResponseDTO;
+import com.redesocial.backend.exception.ForbiddenActionException;
+import com.redesocial.backend.exception.ResourceNotFoundException;
+import com.redesocial.backend.exception.StudentNotFoundException;
 import com.redesocial.backend.model.Student;
 import com.redesocial.backend.model.StudyGroup;
 import com.redesocial.backend.model.StudyGroupMessage;
@@ -43,10 +44,7 @@ public class StudyGroupMessageService {
         findGroupOrThrow(groupId);
 
         if (!studyGroupRepository.existsByIdAndMembersId(groupId, currentStudentId)) {
-            throw new ResponseStatusException(
-                HttpStatus.FORBIDDEN,
-                "Apenas membros podem visualizar o chat deste grupo"
-            );
+            throw new ForbiddenActionException("Apenas membros podem visualizar o chat deste grupo");
         }
 
         return messageRepository.findByStudyGroupIdOrderByCreatedAtAsc(groupId)
@@ -60,13 +58,10 @@ public class StudyGroupMessageService {
         StudyGroup group = findGroupOrThrow(groupId);
         Student sender = studentRepository.findById(senderId)
             .filter(student -> student.getDeletedAt() == null)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Aluno não encontrado"));
+            .orElseThrow(StudentNotFoundException::new);
 
         if (!studyGroupRepository.existsByIdAndMembersId(groupId, senderId)) {
-            throw new ResponseStatusException(
-                HttpStatus.FORBIDDEN,
-                "Apenas membros podem enviar mensagens neste grupo"
-            );
+            throw new ForbiddenActionException("Apenas membros podem enviar mensagens neste grupo");
         }
 
         StudyGroupMessage message = new StudyGroupMessage();
@@ -92,18 +87,17 @@ public class StudyGroupMessageService {
     @Transactional
     public void deleteMessage(Long groupId, Long messageId, Long currentStudentId) {
         StudyGroupMessage message = messageRepository.findById(messageId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Mensagem não encontrada"));
+            .orElseThrow(() -> new ResourceNotFoundException("Mensagem não encontrada"));
 
         if (!message.getStudyGroup().getId().equals(groupId)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Mensagem não encontrada neste grupo");
+            throw new ResourceNotFoundException("Mensagem não encontrada neste grupo");
         }
 
         boolean isSender = message.getSender().getId().equals(currentStudentId);
         boolean isGroupCreator = message.getStudyGroup().getCreator().getId().equals(currentStudentId);
 
         if (!isSender && !isGroupCreator) {
-            throw new ResponseStatusException(
-                HttpStatus.FORBIDDEN,
+            throw new ForbiddenActionException(
                 "Apenas o autor da mensagem ou o criador do grupo pode excluir esta mensagem"
             );
         }
@@ -122,7 +116,7 @@ public class StudyGroupMessageService {
 
     private StudyGroup findGroupOrThrow(Long groupId) {
         return studyGroupRepository.findById(groupId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Grupo de estudo não encontrado"));
+            .orElseThrow(() -> new ResourceNotFoundException("Grupo de estudo não encontrado"));
     }
 
     private StudyGroupMessageResponseDTO toResponse(StudyGroupMessage message) {

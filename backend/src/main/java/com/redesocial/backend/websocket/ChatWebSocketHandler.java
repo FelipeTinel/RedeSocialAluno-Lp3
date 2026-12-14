@@ -81,7 +81,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
                 case GROUP -> handleGroupMessage(senderId, senderName, request);
             }
         } catch (JacksonException e) {
-            throw new IllegalStateException("Falha ao processar mensagem de chat", e);
+            log.warn("Payload inválido recebido na sessão WebSocket {} do usuário {}: {}", session.getId(), senderId, e.getMessage());
         }
     }
 

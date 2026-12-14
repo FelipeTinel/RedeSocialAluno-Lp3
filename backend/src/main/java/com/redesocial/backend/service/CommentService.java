@@ -2,14 +2,15 @@ package com.redesocial.backend.service;
 
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.redesocial.backend.dto.post.CommentRequestDTO;
 import com.redesocial.backend.dto.post.CommentResponseDTO;
 import com.redesocial.backend.dto.student.StudentSummaryDTO;
+import com.redesocial.backend.exception.ForbiddenActionException;
+import com.redesocial.backend.exception.ResourceNotFoundException;
+import com.redesocial.backend.exception.StudentNotFoundException;
 import com.redesocial.backend.model.Comment;
 import com.redesocial.backend.model.Post;
 import com.redesocial.backend.model.Student;
@@ -37,7 +38,7 @@ public class CommentService {
     @Transactional(readOnly = true)
     public List<CommentResponseDTO> listByPost(Long postId) {
         if (!postRepository.existsById(postId)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Postagem não encontrada");
+            throw new ResourceNotFoundException("Postagem não encontrada");
         }
 
         return commentRepository.findByPostIdOrderByCreatedAtAsc(postId)
@@ -49,11 +50,11 @@ public class CommentService {
     @Transactional
     public CommentResponseDTO create(Long postId, Long authorId, CommentRequestDTO dto) {
         Post post = postRepository.findById(postId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Postagem não encontrada"));
+            .orElseThrow(() -> new ResourceNotFoundException("Postagem não encontrada"));
 
         Student author = studentRepository.findById(authorId)
             .filter(student -> student.getDeletedAt() == null)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Aluno não encontrado"));
+            .orElseThrow(StudentNotFoundException::new);
 
         Comment comment = new Comment();
         comment.setPost(post);
@@ -67,15 +68,15 @@ public class CommentService {
     @Transactional
     public void delete(Long postId, Long commentId, Long currentStudentId) {
         Comment comment = commentRepository.findById(commentId)
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Comentário não encontrado"));
+            .orElseThrow(() -> new ResourceNotFoundException("Comentário não encontrado"));
 
         if (!comment.getPost().getId().equals(postId)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Comentário não pertence a esta postagem");
+            throw new ResourceNotFoundException("Comentário não pertence a esta postagem");
         }
 
         // somente o autor pode excluir o próprio comentário
         if (!comment.getAuthor().getId().equals(currentStudentId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Apenas o autor pode excluir este comentário");
+            throw new ForbiddenActionException("Apenas o autor pode excluir este comentário");
         }
 
         commentRepository.delete(comment);
