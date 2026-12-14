@@ -16,11 +16,11 @@ public class WebSocketConfig implements WebSocketConfigurer {
     private final ChatWebSocketHandler chatHandler;
 
     public WebSocketConfig(
-            NotificationWebSocketHandler notificationHandler,
-            ChatWebSocketHandler chatHandler) {
+        NotificationWebSocketHandler notificationHandler,
+        ChatWebSocketHandler chatHandler) {
         this.notificationHandler = notificationHandler;
         this.chatHandler = chatHandler;
-    }
+        }
 
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
