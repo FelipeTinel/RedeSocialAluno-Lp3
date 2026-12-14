@@ -1,11 +1,12 @@
 package com.redesocial.backend.websocket;
 
 import java.io.IOException;
-import java.security.Principal;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
@@ -22,6 +23,8 @@ import com.redesocial.backend.repository.StudentRepository;
 @Component
 public class ChatWebSocketHandler extends TextWebSocketHandler {
 
+    private static final Logger log = LoggerFactory.getLogger(ChatWebSocketHandler.class);
+
     private final ObjectMapper objectMapper;
     private final StudentRepository studentRepository;
     private final Map<Long, Set<WebSocketSession>> sessionsByUserId = new ConcurrentHashMap<>();
@@ -34,7 +37,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
-        Long senderId = resolveStudentId(session);
+        Long senderId = WebSocketAuthHelper.resolveStudentId(session);
         if (senderId != null) {
             sessionsByUserId
                 .computeIfAbsent(senderId, k -> ConcurrentHashMap.newKeySet())
@@ -44,21 +47,15 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
-        Long senderId = resolveStudentId(session);
+        Long senderId = WebSocketAuthHelper.resolveStudentId(session);
         if (senderId != null) {
-            Set<WebSocketSession> sessions = sessionsByUserId.get(senderId);
-            if (sessions != null) {
-                sessions.remove(session);
-                if (sessions.isEmpty()) {
-                    sessionsByUserId.remove(senderId);
-                }
-            }
+            removeSession(senderId, session);
         }
     }
 
     @Override
     protected void handleTextMessage(WebSocketSession session, TextMessage message) {
-        Long senderId = resolveStudentId(session);
+        Long senderId = WebSocketAuthHelper.resolveStudentId(session);
         if (senderId == null || message.getPayload().isBlank()) {
             return;
         }
@@ -130,15 +127,39 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
             return;
         }
 
+        TextMessage textMessage;
         try {
-            TextMessage textMessage = new TextMessage(objectMapper.writeValueAsString(payload));
-            for (WebSocketSession ws : sessions) {
-                if (ws.isOpen()) {
-                    ws.sendMessage(textMessage);
-                }
+            textMessage = new TextMessage(objectMapper.writeValueAsString(payload));
+        } catch (JacksonException e) {
+            log.error("Falha ao serializar mensagem de chat para usuário {}", userId, e);
+            return;
+        }
+
+        for (WebSocketSession ws : sessions) {
+            if (!ws.isOpen()) {
+                removeSession(userId, ws);
+                continue;
             }
-        } catch (IOException e) {
-            throw new IllegalStateException("Falha ao enviar mensagem para usuário " + userId, e);
+            try {
+                synchronized (ws) {
+                    if (ws.isOpen()) {
+                        ws.sendMessage(textMessage);
+                    }
+                }
+            } catch (IOException e) {
+                log.warn("Falha ao enviar mensagem para sessão {} do usuário {}; removendo sessão", ws.getId(), userId, e);
+                removeSession(userId, ws);
+            }
+        }
+    }
+
+    private void removeSession(Long userId, WebSocketSession session) {
+        Set<WebSocketSession> sessions = sessionsByUserId.get(userId);
+        if (sessions != null) {
+            sessions.remove(session);
+            if (sessions.isEmpty()) {
+                sessionsByUserId.remove(userId);
+            }
         }
     }
 
@@ -146,17 +167,5 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
         return studentRepository.findById(senderId)
             .map(Student::getName)
             .orElse("Estudante #" + senderId);
-    }
-
-    private Long resolveStudentId(WebSocketSession session) {
-        Principal principal = session.getPrincipal();
-        if (principal == null || principal.getName() == null) {
-            return null;
-        }
-        try {
-            return Long.valueOf(principal.getName());
-        } catch (NumberFormatException ex) {
-            return null;
-        }
     }
 }
