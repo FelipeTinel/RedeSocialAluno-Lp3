@@ -48,6 +48,9 @@ public class StudyGroup {
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 
+    @OneToMany(mappedBy = "studyGroup", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<StudyGroupMessage> messages = new ArrayList<>();
+
     @ManyToMany
     @JoinTable(
         name = "study_group_members",
@@ -156,6 +159,14 @@ public class StudyGroup {
 
     public void setPosts(List<Post> posts) {
         this.posts = posts;
+    }
+
+    public List<StudyGroupMessage> getMessages() {
+        return messages;
+    }
+
+    public void setMessages(List<StudyGroupMessage> messages) {
+        this.messages = messages;
     }
 
 }
