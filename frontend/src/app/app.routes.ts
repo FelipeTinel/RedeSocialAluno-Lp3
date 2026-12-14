@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { HomePage } from './features/feed/components/home-page/home-page';
 import { Login } from './features/auth/components/login/login';
 import { Register } from './features/auth/components/register/register';
 import { NotificationList } from './features/notification/components/notification-list/notification-list';
@@ -9,7 +10,7 @@ import { StudyGroupForm } from './features/study-groups/components/study-group-f
 import { StudyGroupList } from './features/study-groups/components/study-group-list/study-group-list';
 
 export const routes: Routes = [
-  //{ path: ''}, // enqt nn tem home
+  { path: '', component: HomePage },
   { path: 'login', component: Login },
   { path: 'register', component: Register },
   { path: 'study-groups', component: StudyGroupList },

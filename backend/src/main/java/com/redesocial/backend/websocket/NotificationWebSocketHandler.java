@@ -1,22 +1,26 @@
 package com.redesocial.backend.websocket;
 
 import java.io.IOException;
-import java.security.Principal;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import com.redesocial.backend.dto.post.NotificationResponseDTO;
 
 @Component
 public class NotificationWebSocketHandler extends TextWebSocketHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(NotificationWebSocketHandler.class);
 
     private final ObjectMapper objectMapper;
     private final Map<Long, Set<WebSocketSession>> sessionsByUserId = new ConcurrentHashMap<>();
@@ -27,7 +31,7 @@ public class NotificationWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
-        Long studentId = resolveStudentId(session);
+        Long studentId = WebSocketAuthHelper.resolveStudentId(session);
         if (studentId != null) {
             sessionsByUserId
                 .computeIfAbsent(studentId, k -> ConcurrentHashMap.newKeySet())
@@ -37,15 +41,9 @@ public class NotificationWebSocketHandler extends TextWebSocketHandler {
 
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
-        Long studentId = resolveStudentId(session);
+        Long studentId = WebSocketAuthHelper.resolveStudentId(session);
         if (studentId != null) {
-            Set<WebSocketSession> sessions = sessionsByUserId.get(studentId);
-            if (sessions != null) {
-                sessions.remove(session);
-                if (sessions.isEmpty()) {
-                    sessionsByUserId.remove(studentId);
-                }
-            }
+            removeSession(studentId, session);
         }
     }
 
@@ -55,28 +53,39 @@ public class NotificationWebSocketHandler extends TextWebSocketHandler {
             return;
         }
 
+        TextMessage message;
         try {
-            String json = objectMapper.writeValueAsString(notification);
-            TextMessage message = new TextMessage(json);
-            for (WebSocketSession ws : sessions) {
-                if (ws.isOpen()) {
-                    ws.sendMessage(message);
-                }
+            message = new TextMessage(objectMapper.writeValueAsString(notification));
+        } catch (JacksonException e) {
+            log.error("Falha ao serializar notificação para usuário {}", recipientId, e);
+            return;
+        }
+
+        for (WebSocketSession ws : sessions) {
+            if (!ws.isOpen()) {
+                removeSession(recipientId, ws);
+                continue;
             }
-        } catch (IOException e) {
-            throw new IllegalStateException("Erro ao enviar notificação via WebSocket", e);
+            try {
+                synchronized (ws) {
+                    if (ws.isOpen()) {
+                        ws.sendMessage(message);
+                    }
+                }
+            } catch (IOException e) {
+                log.warn("Falha ao enviar notificação para sessão {} do usuário {}; removendo sessão", ws.getId(), recipientId, e);
+                removeSession(recipientId, ws);
+            }
         }
     }
 
-    private Long resolveStudentId(WebSocketSession session) {
-        Principal principal = session.getPrincipal();
-        if (principal == null || principal.getName() == null) {
-            return null;
-        }
-        try {
-            return Long.valueOf(principal.getName());
-        } catch (NumberFormatException ex) {
-            return null;
+    private void removeSession(Long studentId, WebSocketSession session) {
+        Set<WebSocketSession> sessions = sessionsByUserId.get(studentId);
+        if (sessions != null) {
+            sessions.remove(session);
+            if (sessions.isEmpty()) {
+                sessionsByUserId.remove(studentId);
+            }
         }
     }
 }
