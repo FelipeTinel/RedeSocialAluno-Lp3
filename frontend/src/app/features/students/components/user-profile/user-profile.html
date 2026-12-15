@@ -5,9 +5,9 @@
   >
     <div
       class="h-32 w-full rounded-[1.5rem] bg-[#160b8a] transition-colors sm:h-36"
-      [style.backgroundColor]="profile()?.bannerColor || '#160b8a'"
+      [style.backgroundColor]="resolvedProfile()?.bannerColor || '#160b8a'"
       [style.backgroundImage]="
-        profile()?.bannerColor
+        resolvedProfile()?.bannerColor
           ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(15, 23, 42, 0.18) 100%)'
           : 'radial-gradient(circle at 12% 10%, #a5f3fc 0%, transparent 45%), radial-gradient(circle at 88% 12%, #d8b4fe 0%, transparent 48%), radial-gradient(circle at 82% 62%, #e0f2fe 0%, transparent 52%), radial-gradient(circle at 22% 58%, #1e1b9b 0%, transparent 58%), radial-gradient(circle at 50% 95%, #7c6cf6 0%, transparent 60%)'
       "
@@ -31,7 +31,7 @@
           </button>
         </div>
       }
-      @if (profile(); as currentProfile) {
+      @if (resolvedProfile(); as currentProfile) {
         <header class="-mt-14 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
           <div class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:gap-5">
             @if (currentProfile.avatarUrl) {

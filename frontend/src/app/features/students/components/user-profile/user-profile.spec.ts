@@ -1,3 +1,4 @@
+import { provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UserProfile } from './user-profile';
 
@@ -8,6 +9,7 @@ describe('UserProfile', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [UserProfile],
+      providers: [provideHttpClient()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(UserProfile);
