@@ -3,13 +3,57 @@
     class="w-full max-w-3xl overflow-hidden rounded-[2rem] bg-white p-3 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.22)] sm:p-4"
     aria-labelledby="profile-name"
   >
+    <button
+      type="button"
+      (click)="goBack()"
+      class="mb-3 ml-1 mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:text-sm"
+    >
+      ← Voltar
+    </button>
     <div
-      class="h-32 w-full rounded-[1.5rem] bg-[#160b8a] sm:h-36"
-      style="background-image: radial-gradient(circle at 12% 10%, #a5f3fc 0%, transparent 45%), radial-gradient(circle at 88% 12%, #d8b4fe 0%, transparent 48%), radial-gradient(circle at 82% 62%, #e0f2fe 0%, transparent 52%), radial-gradient(circle at 22% 58%, #1e1b9b 0%, transparent 58%), radial-gradient(circle at 50% 95%, #7c6cf6 0%, transparent 60%);"
+      class="h-32 w-full rounded-[1.5rem] bg-[#160b8a] transition-colors sm:h-36"
+      [style.backgroundColor]="profile()?.bannerColor || '#160b8a'"
+      [style.backgroundImage]="
+        profile()?.bannerColor
+          ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(15, 23, 42, 0.18) 100%)'
+          : 'radial-gradient(circle at 12% 10%, #a5f3fc 0%, transparent 45%), radial-gradient(circle at 88% 12%, #d8b4fe 0%, transparent 48%), radial-gradient(circle at 82% 62%, #e0f2fe 0%, transparent 52%), radial-gradient(circle at 22% 58%, #1e1b9b 0%, transparent 58%), radial-gradient(circle at 50% 95%, #7c6cf6 0%, transparent 60%)'
+      "
       aria-hidden="true"
     ></div>
 
     <div class="px-5 pb-6 pt-4 sm:px-8 sm:pb-8">
+      @if (error()) {
+        <div
+          class="mb-4 flex items-start justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          role="alert"
+        >
+          <span>{{ error() }}</span>
+          <button
+            type="button"
+            class="shrink-0 rounded p-0.5 text-red-500 hover:bg-red-100 cursor-pointer"
+            aria-label="Fechar mensagem de erro"
+            (click)="onDismissError()"
+          >
+            ✕
+          </button>
+        </div>
+      }
+      @if (feedbackMessage()) {
+        <div
+          class="mb-4 flex items-start justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+          role="status"
+        >
+          <span>{{ feedbackMessage() }}</span>
+          <button
+            type="button"
+            class="shrink-0 rounded p-0.5 text-emerald-600 hover:bg-emerald-100 cursor-pointer"
+            aria-label="Fechar mensagem de sucesso"
+            (click)="onDismissFeedback()"
+          >
+            ✕
+          </button>
+        </div>
+      }
       @if (profile(); as currentProfile) {
         <header class="-mt-14 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
           <div class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:gap-5">
@@ -35,12 +79,10 @@
               >
                 {{ currentProfile.name }}
               </h1>
-              <p class="mt-1 text-xs font-medium text-slate-500">
-                Matrícula {{ currentProfile.registration }}
-              </p>
             </div>
           </div>
 
+        @if (currentProfile.isMe) {
           <button
             type="button"
             (click)="onEditClick()"
@@ -48,6 +90,15 @@
           >
             Editar perfil
           </button>
+        } @else {
+          <app-user-interaction
+            class="self-start sm:self-end"
+            [isFollowing]="currentProfile.isFollowing"
+            [targetName]="currentProfile.name"
+            [disabled]="pending()"
+            (followToggle)="onFollowToggle($event)"
+          />
+        }
         </header>
 
         <p class="profile-bio mt-5 break-words rounded-xl border border-slate-100 bg-[#f4f3ff]/60 px-4 py-3 text-sm leading-relaxed text-slate-600">
@@ -84,9 +135,9 @@
           </div>
         </dl>
       } @else {
-        <p class="py-6 text-sm text-slate-500">
-          Nenhum perfil disponível no momento.
-        </p>
+      <p class="py-6 text-sm text-slate-500">
+        {{ loading() ? 'Carregando perfil...' : (error() ?? 'Nenhum perfil disponível no momento.') }}
+      </p>
       }
     </div>
   </section>

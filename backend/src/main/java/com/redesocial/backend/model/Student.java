@@ -28,6 +28,9 @@ public class Student {
     @Column(name = "avatar_url", length = 500)
     private String avatarUrl;
 
+    @Column(name = "banner_color", length = 20)
+    private String bannerColor = "#4f46e5";
+
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
@@ -68,6 +71,9 @@ public class Student {
         }
         if (this.followingCount == null) {
             this.followingCount = 0;
+        }
+        if (this.bannerColor == null || this.bannerColor.isBlank()) {
+            this.bannerColor = "#4f46e5";
         }
     }
 

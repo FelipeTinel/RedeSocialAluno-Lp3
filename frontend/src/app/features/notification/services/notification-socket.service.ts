@@ -1,14 +1,10 @@
-import { Injectable, OnDestroy, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, Subject } from 'rxjs';
+import { Injectable, OnDestroy } from '@angular/core';
+import { Subject } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import type { MarkNotificationAsReadDTO, NotificationResponseDTO } from '../dtos/notification.dto';
+import type { NotificationResponseDTO } from '../dtos/notification.dto';
 
 @Injectable({ providedIn: 'root' })
-export class NotificationService implements OnDestroy {
-  private readonly http = inject(HttpClient);
-  private readonly apiUrl = `${environment.apiUrl}/notifications`;
-
+export class NotificationSocketService implements OnDestroy {
   private socket: WebSocket | null = null;
   private readonly notificationsSubject = new Subject<NotificationResponseDTO>();
 
@@ -56,16 +52,9 @@ export class NotificationService implements OnDestroy {
     }
   }
 
-  markAsRead(notificationId: number): Observable<void> {
-    const payload: MarkNotificationAsReadDTO = {
-      notificationId,
-      readAt: new Date().toISOString(),
-    };
-    return this.http.patch<void>(`${this.apiUrl}/${notificationId}/read`, payload);
-  }
-
   ngOnDestroy(): void {
     this.disconnect();
+    this.notificationsSubject.complete();
   }
 
   private resolveWsBaseUrl(): string {

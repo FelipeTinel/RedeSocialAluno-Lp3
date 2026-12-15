@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
@@ -11,7 +12,6 @@ import { PostCard } from './post-card';
 describe('PostCard', () => {
   const author: StudentSummaryDTO = {
     id: 1,
-    registration: '202610001',
     name: 'Ana Souza',
     email: 'ana.souza@uneb.br',
     course: 'Sistemas de Informação',
@@ -21,7 +21,6 @@ describe('PostCard', () => {
 
   const otherStudent: StudentSummaryDTO = {
     id: 2,
-    registration: '202610002',
     name: 'Bruno Lima',
     email: 'bruno.lima@uneb.br',
     course: 'Sistemas de Informação',
@@ -92,6 +91,7 @@ describe('PostCard', () => {
     await TestBed.configureTestingModule({
       imports: [PostCard],
       providers: [
+        provideRouter([]),
         { provide: PostService, useValue: postServiceMock },
         {
           provide: AuthService,
@@ -112,6 +112,17 @@ describe('PostCard', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.textContent).toContain('Ana Souza');
     expect(element.textContent).toContain('Alguém tem o resumo da aula de LP3?');
+  });
+
+  it('deve abrir o perfil do autor ao clicar no nome', async () => {
+    const fixture = TestBed.createComponent(PostCard);
+    fixture.componentRef.setInput('post', samplePost);
+    await fixture.whenStable();
+
+    const authorLink = (fixture.nativeElement as HTMLElement).querySelector(
+      'a'
+    ) as HTMLAnchorElement;
+    expect(authorLink.getAttribute('href')).toBe('/students/1');
   });
 
   it('deve ocultar botões de editar e excluir para quem não é o autor', async () => {
@@ -144,12 +155,18 @@ describe('PostCard', () => {
     fixture.componentRef.setInput('post', samplePost);
     await fixture.whenStable();
 
-    fixture.componentInstance.toggleComments();
+    const element = fixture.nativeElement as HTMLElement;
+    const commentsButton = element.querySelector(
+      'button[aria-label="Ver comentários"]'
+    ) as HTMLButtonElement;
+    expect(commentsButton.textContent).toContain('Ver comentários');
+    commentsButton.click();
     await fixture.whenStable();
+    fixture.detectChanges();
 
     expect(postServiceMock.listComments).toHaveBeenCalledWith(10);
-    const element = fixture.nativeElement as HTMLElement;
     expect(element.textContent).toContain('Tenho sim, já subo no grupo!');
+    expect(element.querySelector('button[aria-label="Ocultar comentários"]')).not.toBeNull();
   });
 
   it('deve emitir postDeleted após confirmar a exclusão', async () => {

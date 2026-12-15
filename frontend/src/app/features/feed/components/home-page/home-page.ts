@@ -1,67 +1,99 @@
-import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
+import { AuthService } from '../../../auth/services/auth.service';
+import { nonBlankValidator } from '../../../../shared/utils/form-validators.util';
+import { extractApiErrorMessage } from '../../../../shared/utils/http-error.util';
+import type { PostResponseDTO } from '../../../posts/dtos/post.dto';
+import { PostService } from '../../../posts/services/post.service';
+import { PostCard } from '../../../posts/components/post-card/post-card';
 
-export type HomeNavSection =
-  | 'posts'
-  | 'search-user'
-  | 'direct'
-  | 'notifications';
-
-interface MockPost {
-  id: number;
-  authorName: string;
-  authorHandle: string;
-  courseLabel: string;
-  timeAgo: string;
-  content: string;
-  likes: number;
-}
+const OPTIONAL_HTTP_URL_PATTERN = /^(\s*|\s*https?:\/\/\S+\s*)$/i;
 
 @Component({
   selector: 'app-home-page',
+  imports: [ReactiveFormsModule, RouterLink, PostCard],
   templateUrl: './home-page.html',
 })
-export class HomePage {
-  private readonly router = inject(Router);
+export class HomePage implements OnInit {
+  private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
+  private readonly postService = inject(PostService);
 
-  protected readonly activeSection = signal<HomeNavSection>('posts');
+  protected readonly isAuthenticated = this.authService.isAuthenticated;
+  protected readonly posts = signal<PostResponseDTO[]>([]);
+  protected readonly isLoading = signal(true);
+  protected readonly isCreating = signal(false);
+  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly successMessage = signal<string | null>(null);
 
-  protected readonly mockPosts: MockPost[] = [
-    {
-      id: 1,
-      authorName: 'Marina Souza',
-      authorHandle: '@marina.si',
-      courseLabel: 'Sistemas de Informação • 5º sem.',
-      timeAgo: 'há 15 min',
-      content:
-        'Alguém montando grupo de estudo para modelagem de dados e APIs REST nessa semana?',
-      likes: 18,
-    },
-    {
-      id: 2,
-      authorName: 'Lucas Almeida',
-      authorHandle: '@lucas.eng',
-      courseLabel: 'Engenharia de Computação • 3º sem.',
-      timeAgo: 'há 1 h',
-      content:
-        'Finalizando os componentes da interface no Angular e organizando as rotas do projeto.',
-      likes: 24,
-    },
-  ];
+  protected readonly createForm = this.fb.nonNullable.group({
+    content: ['', [Validators.required, nonBlankValidator, Validators.maxLength(500)]],
+    imageUrl: ['', [Validators.maxLength(500), Validators.pattern(OPTIONAL_HTTP_URL_PATTERN)]],
+  });
 
-  protected selectSection(section: HomeNavSection): void {
-    this.activeSection.set(section);
+  ngOnInit(): void {
+    this.loadPosts();
   }
 
-  protected goToLogin(): void {
-    void this.router.navigate(['/login']);
+  protected loadPosts(): void {
+    this.errorMessage.set(null);
+    this.isLoading.set(true);
+
+    this.postService
+      .list({ page: 0, size: 20 })
+      .pipe(finalize(() => this.isLoading.set(false)))
+      .subscribe({
+        next: (page) => this.posts.set(page.content),
+        error: (error) => {
+          this.errorMessage.set(
+            extractApiErrorMessage(error, 'Não foi possível carregar as postagens.')
+          );
+        },
+      });
   }
 
-  protected goToRegister(): void {
-    void this.router.navigate(['/register']);
+  protected createPost(): void {
+    if (this.createForm.invalid || this.isCreating()) {
+      this.createForm.markAllAsTouched();
+      return;
+    }
+
+    const raw = this.createForm.getRawValue();
+    const content = raw.content.trim();
+    const trimmedImageUrl = raw.imageUrl.trim();
+
+    this.errorMessage.set(null);
+    this.successMessage.set(null);
+    this.isCreating.set(true);
+    this.postService
+      .create({
+        content,
+        imageUrl: trimmedImageUrl.length > 0 ? trimmedImageUrl : null,
+      })
+      .pipe(finalize(() => this.isCreating.set(false)))
+      .subscribe({
+        next: (post) => {
+          this.posts.update((posts) => [post, ...posts]);
+          this.createForm.reset({ content: '', imageUrl: '' });
+          this.successMessage.set('Postagem publicada com sucesso.');
+        },
+        error: (error) => {
+          this.errorMessage.set(
+            extractApiErrorMessage(error, 'Não foi possível publicar a postagem.')
+          );
+        },
+      });
   }
 
-  protected goToProfile(): void {
-    void this.router.navigate(['/user-profile']);
+  protected onPostUpdated(updated: PostResponseDTO): void {
+    this.posts.update((posts) =>
+      posts.map((post) => (post.id === updated.id ? updated : post))
+    );
+  }
+
+  protected onPostDeleted(postId: number): void {
+    this.posts.update((posts) => posts.filter((post) => post.id !== postId));
   }
 }

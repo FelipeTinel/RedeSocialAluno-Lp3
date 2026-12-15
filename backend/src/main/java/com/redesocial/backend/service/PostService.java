@@ -55,8 +55,10 @@ public class PostService {
 
     @Transactional(readOnly = true)
     public Page<PostResponseDTO> findAll(Long currentStudentId, Pageable pageable) {
-        return postRepository.findAllByOrderByCreatedAtDesc(pageable)
-            .map(post -> toResponse(post, currentStudentId));
+        Page<Post> posts = (currentStudentId != null)
+            ? postRepository.findFeedForStudent(currentStudentId, pageable)
+            : postRepository.findAllByOrderByCreatedAtDesc(pageable);
+        return posts.map(post -> toResponse(post, currentStudentId));
     }
 
     @Transactional(readOnly = true)
@@ -117,7 +119,6 @@ public class PostService {
         Student author = post.getAuthor();
         StudentSummaryDTO authorSummary = new StudentSummaryDTO(
             author.getId(),
-            author.getRegistration(),
             author.getName(),
             author.getEmail(),
             author.getCourse(),

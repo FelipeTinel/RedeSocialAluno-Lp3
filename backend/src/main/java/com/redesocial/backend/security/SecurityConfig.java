@@ -59,7 +59,8 @@ public class SecurityConfig {
                 .requestMatchers("/auth/**").permitAll()
                 .requestMatchers("/h2-console/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/study-groups/*/messages").authenticated()
-                .requestMatchers(HttpMethod.GET, "/api/posts/**", "/api/study-groups/**").permitAll()
+                .requestMatchers("/api/students/me").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/posts/**", "/api/study-groups/**", "/api/students/**").permitAll()
                 .anyRequest().authenticated()
             )
             .logout(logout -> logout
