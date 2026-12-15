@@ -3,11 +3,14 @@ package com.redesocial.backend.controller;
 import com.redesocial.backend.dto.student.StudentProfileResponseDTO;
 import com.redesocial.backend.security.StudentUserDetails;
 import com.redesocial.backend.service.StudentProfileService;
+import jakarta.validation.constraints.Positive;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/students")
+@Validated
 public class StudentProfileController {
 
     private final StudentProfileService service;
@@ -22,7 +25,7 @@ public class StudentProfileController {
     }
 
     @GetMapping("/{id}")
-    public StudentProfileResponseDTO byId(@PathVariable Long id,
+    public StudentProfileResponseDTO byId(@PathVariable @Positive Long id,
                                           @AuthenticationPrincipal StudentUserDetails me) {
         return service.getProfile(id, me == null ? null : me.getId());
     }

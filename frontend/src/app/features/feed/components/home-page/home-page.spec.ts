@@ -23,7 +23,6 @@ describe('HomePage', () => {
     createComment: ReturnType<typeof vi.fn>;
     deleteComment: ReturnType<typeof vi.fn>;
   };
-
   const author: StudentSummaryDTO = {
     id: 2,
     name: 'Ana Souza',
@@ -96,5 +95,32 @@ describe('HomePage', () => {
       'Postagem carregada do servidor'
     );
     expect((fixture.nativeElement as HTMLElement).querySelector('app-post-card')).not.toBeNull();
+  });
+
+  it('validates and submits a new post with optional imageUrl using Reactive Forms', () => {
+    const form = (component as unknown as {
+      createForm: {
+        invalid: boolean;
+        setValue: (value: { content: string; imageUrl: string }) => void;
+      };
+      createPost: () => void;
+    });
+
+    expect(form.createForm.invalid).toBe(true);
+
+    form.createForm.setValue({ content: '   ', imageUrl: 'not-a-url' });
+    expect(form.createForm.invalid).toBe(true);
+
+    form.createForm.setValue({
+      content: '  Nova postagem com foto  ',
+      imageUrl: '  https://example.com/foto.png  ',
+    });
+    expect(form.createForm.invalid).toBe(false);
+
+    form.createPost();
+    expect(postServiceMock.create).toHaveBeenCalledWith({
+      content: 'Nova postagem com foto',
+      imageUrl: 'https://example.com/foto.png',
+    });
   });
 });
