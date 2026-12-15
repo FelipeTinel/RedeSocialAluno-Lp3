@@ -42,7 +42,7 @@
       </div>
     }
 
-    <form (ngSubmit)="onSave()" class="mt-6 space-y-6" novalidate>
+    <form [formGroup]="form" (ngSubmit)="onSave()" class="mt-6 space-y-6" novalidate>
       <!-- Estilizar o perfil -->
       <fieldset class="space-y-4 rounded-2xl border border-slate-200/80 bg-[#f4f3ff]/40 p-4 sm:p-5">
         <legend class="px-2 text-sm font-bold text-slate-900">
@@ -53,15 +53,15 @@
         <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
           <div
             class="h-24 w-full transition-colors sm:h-28"
-            [style.backgroundColor]="bannerColor() || '#4f46e5'"
+            [style.backgroundColor]="form.controls.bannerColor.value || '#4f46e5'"
             aria-hidden="true"
           ></div>
 
           <div class="flex items-end gap-4 px-4 pb-4">
-            @if (avatarUrl()) {
+            @if (form.controls.avatarUrl.value.trim()) {
               <img
                 class="-mt-10 h-20 w-20 shrink-0 rounded-2xl border-4 border-white bg-indigo-50 object-cover shadow-sm"
-                [src]="avatarUrl()"
+                [src]="form.controls.avatarUrl.value.trim()"
                 alt="Prévia da foto de perfil"
               />
             } @else {
@@ -94,15 +94,24 @@
             </label>
             <input
               id="avatar-url"
-              name="avatarUrl"
               type="url"
-              [value]="avatarUrl()"
-              (input)="onAvatarUrlChange($event)"
+              formControlName="avatarUrl"
               placeholder="https://exemplo.com/foto.jpg"
               class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#4f46e5]"
             />
-            @if (avatarUrlError()) {
-              <p class="mt-1 text-xs text-red-600" role="alert">{{ avatarUrlError() }}</p>
+            @if (
+              form.controls.avatarUrl.invalid &&
+              (form.controls.avatarUrl.touched || form.controls.avatarUrl.dirty)
+            ) {
+              @if (form.controls.avatarUrl.hasError('maxlength')) {
+                <p class="mt-1 text-xs text-red-600" role="alert">
+                  A URL da imagem deve ter no máximo 500 caracteres.
+                </p>
+              } @else if (form.controls.avatarUrl.hasError('pattern')) {
+                <p class="mt-1 text-xs text-red-600" role="alert">
+                  Informe uma URL válida começando com http:// ou https://.
+                </p>
+              }
             }
           </div>
 
@@ -116,40 +125,51 @@
             <div class="mt-1.5 flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2">
               <input
                 id="banner-color"
-                name="bannerColor"
                 type="color"
-                [value]="bannerColor() || '#4f46e5'"
-                (input)="onBannerColorChange($event)"
+                formControlName="bannerColor"
                 class="h-8 w-12 cursor-pointer rounded border-0 bg-transparent p-0"
               />
               <span class="text-xs font-medium text-slate-600">
-                {{ bannerColor() || '#4f46e5' }}
+                {{ form.controls.bannerColor.value || '#4f46e5' }}
               </span>
             </div>
-            @if (bannerColorError()) {
-              <p class="mt-1 text-xs text-red-600" role="alert">{{ bannerColorError() }}</p>
+            @if (
+              form.controls.bannerColor.invalid &&
+              (form.controls.bannerColor.touched || form.controls.bannerColor.dirty)
+            ) {
+              <p class="mt-1 text-xs text-red-600" role="alert">
+                Selecione uma cor de banner válida.
+              </p>
             }
           </div>
         </div>
 
         <div>
-          <label
-            for="profile-bio"
-            class="block text-xs font-semibold text-slate-700"
-          >
-            Descrição / biografia
-          </label>
+          <div class="flex items-center justify-between">
+            <label
+              for="profile-bio"
+              class="block text-xs font-semibold text-slate-700"
+            >
+              Descrição / biografia
+            </label>
+            <span class="text-xs text-slate-400">
+              {{ form.controls.bio.value.length }}/500
+            </span>
+          </div>
           <textarea
             id="profile-bio"
-            name="bio"
             rows="3"
-            [value]="bio()"
-            (input)="onBioChange($event)"
+            formControlName="bio"
             placeholder="Conte um pouco sobre você, seus interesses e projetos..."
             class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#4f46e5]"
           ></textarea>
-          @if (bioError()) {
-            <p class="mt-1 text-xs text-red-600" role="alert">{{ bioError() }}</p>
+          @if (
+            form.controls.bio.invalid &&
+            (form.controls.bio.touched || form.controls.bio.dirty)
+          ) {
+            <p class="mt-1 text-xs text-red-600" role="alert">
+              A biografia deve ter no máximo 500 caracteres.
+            </p>
           }
         </div>
       </fieldset>
@@ -170,15 +190,22 @@
             </label>
             <input
               id="student-course"
-              name="course"
               type="text"
-              [value]="course()"
-              (input)="onCourseChange($event)"
+              formControlName="course"
               placeholder="Ex.: Sistemas de Informação"
               class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#4f46e5]"
             />
-            @if (courseError()) {
-              <p class="mt-1 text-xs text-red-600" role="alert">{{ courseError() }}</p>
+            @if (
+              form.controls.course.invalid &&
+              (form.controls.course.touched || form.controls.course.dirty)
+            ) {
+              @if (form.controls.course.hasError('required') || form.controls.course.hasError('blank')) {
+                <p class="mt-1 text-xs text-red-600" role="alert">Informe o seu curso.</p>
+              } @else if (form.controls.course.hasError('maxlength')) {
+                <p class="mt-1 text-xs text-red-600" role="alert">
+                  O curso deve ter no máximo 120 caracteres.
+                </p>
+              }
             }
           </div>
 
@@ -191,16 +218,19 @@
             </label>
             <input
               id="student-semester"
-              name="semester"
               type="number"
               min="1"
               max="20"
-              [value]="semester()"
-              (input)="onSemesterChange($event)"
+              formControlName="semester"
               class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#4f46e5]"
             />
-            @if (semesterError()) {
-              <p class="mt-1 text-xs text-red-600" role="alert">{{ semesterError() }}</p>
+            @if (
+              form.controls.semester.invalid &&
+              (form.controls.semester.touched || form.controls.semester.dirty)
+            ) {
+              <p class="mt-1 text-xs text-red-600" role="alert">
+                Informe um semestre válido entre 1 e 20.
+              </p>
             }
           </div>
         </div>
@@ -217,7 +247,8 @@
         </button>
         <button
           type="submit"
-          class="rounded-xl bg-gradient-to-r from-[#4f46e5] to-[#513cff] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-8px_rgba(79,70,229,0.6)] transition hover:brightness-105 cursor-pointer"
+          [disabled]="form.invalid"
+          class="rounded-xl bg-gradient-to-r from-[#4f46e5] to-[#513cff] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-8px_rgba(79,70,229,0.6)] transition hover:brightness-105 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
         >
           Salvar alterações
         </button>
