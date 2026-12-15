@@ -104,6 +104,7 @@ public class StudentService{
     private StudentProfileResponseDTO toProfile(Student student){
         return new StudentProfileResponseDTO(
             student.getId(),
+            student.getRegistration(),
             student.getName(),
             student.getEmail(),
             student.getCourse(),
