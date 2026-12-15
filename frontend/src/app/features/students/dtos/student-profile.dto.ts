@@ -7,7 +7,7 @@ export interface StudentProfileResponseDTO extends StudentSummaryDTO {
   followingCount: number;
   isFollowing: boolean;
   isMe: boolean;
-  registration: string;
+  registration?: string;
 }
 
 export interface StudentUpdateRequestDTO {
