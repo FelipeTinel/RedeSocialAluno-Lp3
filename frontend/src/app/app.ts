@@ -1,27 +1,31 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
-import { filter, map, startWith } from 'rxjs';
-import type { StudentProfileResponseDTO } from './features/students/dtos/student-profile.dto';
-import { UserProfile } from './features/students/components/user-profile/user-profile';
-import { NotificationList } from './features/notification/components/notification-list/notification-list';
+import {
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
+import { filter, finalize, map, startWith } from 'rxjs';
+import { AuthService } from './features/auth/services/auth.service';
 import { GlobalErrorService } from './shared/services/global-error.service';
 
 @Component({
-  imports: [RouterOutlet, UserProfile, NotificationList],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
   private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
   private readonly globalErrorService = inject(GlobalErrorService);
 
   protected readonly globalErrorMessage = this.globalErrorService.message;
-
-  protected dismissGlobalError(): void {
-    this.globalErrorService.clear();
-  }
+  protected readonly currentStudent = this.authService.currentStudent;
+  protected readonly isAuthenticated = this.authService.isAuthenticated;
+  protected readonly isLoggingOut = signal(false);
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
@@ -34,24 +38,29 @@ export class App {
 
   protected readonly isAuthRoute = computed(() => {
     const url = this.currentUrl();
-    return (
-      url.startsWith('/login') ||
-      url.startsWith('/register') ||
-      url.startsWith('/study-groups')
-    );
+    return url.startsWith('/login') || url.startsWith('/register');
   });
 
-  protected readonly studentProfile: StudentProfileResponseDTO = {
-    id: 1,
-    name: 'Alex Santos',
-    email: 'alex@example.com',
-    course: 'Computer Science',
-    semester: 4,
-    avatarUrl: null,
-    bannerColor: '#4f46e5',
-    bio: 'Interested in web development and collaborative projects.',
-    followersCount: 128,
-    followingCount: 84,
-    isFollowing: false,
-  };
+  protected dismissGlobalError(): void {
+    this.globalErrorService.clear();
+  }
+
+  protected logout(): void {
+    if (this.isLoggingOut()) {
+      return;
+    }
+
+    this.isLoggingOut.set(true);
+    this.authService
+      .logout()
+      .pipe(finalize(() => this.isLoggingOut.set(false)))
+      .subscribe({
+        next: () => {
+          void this.router.navigate(['/login']);
+        },
+        error: () => {
+          void this.router.navigate(['/login']);
+        },
+      });
+  }
 }

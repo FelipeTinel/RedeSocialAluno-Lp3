@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, input, output, signal } from '@ang
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { nonBlankValidator } from '../../../../shared/utils/form-validators.util';
+import { AuthService } from '../../../auth/services/auth.service';
 import type { StudentProfileResponseDTO } from '../../dtos/student-profile.dto';
 
 export interface EditProfilePayload {
@@ -25,9 +26,31 @@ const OPTIONAL_HTTP_URL_PATTERN = /^(\s*|https?:\/\/.+)$/i;
 export class EditProfile {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
 
   profile = input<StudentProfileResponseDTO | undefined>(undefined);
   errorMessage = input<string | null>(null);
+
+  protected readonly resolvedProfile = computed<StudentProfileResponseDTO | null>(() => {
+    const inputProfile = this.profile();
+    if (inputProfile) {
+      return inputProfile;
+    }
+
+    const currentStudent = this.authService.currentStudent();
+    if (!currentStudent) {
+      return null;
+    }
+
+    return {
+      ...currentStudent,
+      bio: null,
+      bannerColor: DEFAULT_BANNER_COLOR,
+      followersCount: 0,
+      followingCount: 0,
+      isFollowing: false,
+    };
+  });
 
   saveProfile = output<EditProfilePayload>();
   cancelEdit = output<void>();
@@ -52,7 +75,7 @@ export class EditProfile {
 
   constructor() {
     effect(() => {
-      const current = this.profile();
+      const current = this.resolvedProfile();
       if (!current) {
         return;
       }
@@ -89,7 +112,7 @@ export class EditProfile {
     const raw = this.form.getRawValue();
 
     this.saveProfile.emit({
-      id: this.profile()?.id,
+      id: this.resolvedProfile()?.id,
       avatarUrl: raw.avatarUrl.trim(),
       bannerColor: raw.bannerColor.trim() || DEFAULT_BANNER_COLOR,
       bio: raw.bio.trim(),
@@ -111,6 +134,6 @@ export class EditProfile {
   }
 
   protected confirmDeleteProfile(): void {
-    this.deleteProfile.emit(this.profile()?.id);
+    this.deleteProfile.emit(this.resolvedProfile()?.id);
   }
 }

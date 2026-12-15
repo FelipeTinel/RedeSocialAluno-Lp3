@@ -1,11 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
-
-export type HomeNavSection =
-  | 'posts'
-  | 'search-user'
-  | 'direct'
-  | 'notifications';
+import { Component } from '@angular/core';
 
 interface MockPost {
   id: number;
@@ -22,10 +15,6 @@ interface MockPost {
   templateUrl: './home-page.html',
 })
 export class HomePage {
-  private readonly router = inject(Router);
-
-  protected readonly activeSection = signal<HomeNavSection>('posts');
-
   protected readonly mockPosts: MockPost[] = [
     {
       id: 1,
@@ -48,20 +37,4 @@ export class HomePage {
       likes: 24,
     },
   ];
-
-  protected selectSection(section: HomeNavSection): void {
-    this.activeSection.set(section);
-  }
-
-  protected goToLogin(): void {
-    void this.router.navigate(['/login']);
-  }
-
-  protected goToRegister(): void {
-    void this.router.navigate(['/register']);
-  }
-
-  protected goToProfile(): void {
-    void this.router.navigate(['/user-profile']);
-  }
 }
