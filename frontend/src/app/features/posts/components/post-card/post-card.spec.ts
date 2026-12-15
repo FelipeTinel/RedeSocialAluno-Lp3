@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { AuthService } from '../../../auth/services/auth.service';
@@ -90,6 +91,7 @@ describe('PostCard', () => {
     await TestBed.configureTestingModule({
       imports: [PostCard],
       providers: [
+        provideRouter([]),
         { provide: PostService, useValue: postServiceMock },
         {
           provide: AuthService,
@@ -142,12 +144,18 @@ describe('PostCard', () => {
     fixture.componentRef.setInput('post', samplePost);
     await fixture.whenStable();
 
-    fixture.componentInstance.toggleComments();
+    const element = fixture.nativeElement as HTMLElement;
+    const commentsButton = element.querySelector(
+      'button[aria-label="Ver comentários"]'
+    ) as HTMLButtonElement;
+    expect(commentsButton.textContent).toContain('Ver comentários');
+    commentsButton.click();
     await fixture.whenStable();
+    fixture.detectChanges();
 
     expect(postServiceMock.listComments).toHaveBeenCalledWith(10);
-    const element = fixture.nativeElement as HTMLElement;
     expect(element.textContent).toContain('Tenho sim, já subo no grupo!');
+    expect(element.querySelector('button[aria-label="Ocultar comentários"]')).not.toBeNull();
   });
 
   it('deve emitir postDeleted após confirmar a exclusão', async () => {

@@ -1,114 +1,84 @@
-import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { AuthService } from '../../../auth/services/auth.service';
-
-interface MockPost {
-  id: number;
-  authorId: number;
-  authorName: string;
-  authorHandle: string;
-  courseLabel: string;
-  timeAgo: string;
-  content: string;
-  likes: number;
-  likedByMe?: boolean;
-}
+import { extractApiErrorMessage } from '../../../../shared/utils/http-error.util';
+import type { PostResponseDTO } from '../../../posts/dtos/post.dto';
+import { PostService } from '../../../posts/services/post.service';
+import { PostCard } from '../../../posts/components/post-card/post-card';
 
 @Component({
   selector: 'app-home-page',
-  imports: [RouterLink],
+  imports: [RouterLink, PostCard],
   templateUrl: './home-page.html',
 })
-export class HomePage {
-  private readonly router = inject(Router);
+export class HomePage implements OnInit {
   private readonly authService = inject(AuthService);
+  private readonly postService = inject(PostService);
 
-  protected readonly currentStudent = this.authService.currentStudent;
+  protected readonly isAuthenticated = this.authService.isAuthenticated;
+  protected readonly posts = signal<PostResponseDTO[]>([]);
+  protected readonly isLoading = signal(true);
+  protected readonly isCreating = signal(false);
+  protected readonly errorMessage = signal<string | null>(null);
   protected readonly newPostContent = signal('');
 
-  protected readonly mockPosts = signal<MockPost[]>([
-    {
-      id: 1,
-      authorId: 1,
-      authorName: 'Ana Souza',
-      authorHandle: '@ana.si',
-      courseLabel: 'Sistemas de Informação • 4º sem.',
-      timeAgo: 'há 15 min',
-      content:
-        'Alguém montando grupo de estudo para modelagem de dados e APIs REST nessa semana?',
-      likes: 18,
-      likedByMe: false,
-    },
-    {
-      id: 2,
-      authorId: 2,
-      authorName: 'Bruno Lima',
-      authorHandle: '@bruno.si',
-      courseLabel: 'Sistemas de Informação • 5º sem.',
-      timeAgo: 'há 1 h',
-      content:
-        'Finalizando os componentes da interface no Angular e organizando as rotas do projeto.',
-      likes: 24,
-      likedByMe: false,
-    },
-  ]);
-
-  protected goToLogin(): void {
-    void this.router.navigate(['/login']);
+  ngOnInit(): void {
+    this.loadPosts();
   }
 
-  protected goToRegister(): void {
-    void this.router.navigate(['/register']);
-  }
+  protected loadPosts(): void {
+    this.errorMessage.set(null);
+    this.isLoading.set(true);
 
-  protected goToProfile(): void {
-    void this.router.navigate(['/user-profile']);
-  }
-
-  protected toggleLike(postId: number): void {
-    this.mockPosts.update((list) =>
-      list.map((post) => {
-        if (post.id !== postId) {
-          return post;
-        }
-
-        const nextLiked = !post.likedByMe;
-        return {
-          ...post,
-          likedByMe: nextLiked,
-          likes: Math.max(0, post.likes + (nextLiked ? 1 : -1)),
-        };
-      }),
-    );
+    this.postService
+      .list({ page: 0, size: 20 })
+      .pipe(finalize(() => this.isLoading.set(false)))
+      .subscribe({
+        next: (page) => this.posts.set(page.content),
+        error: (error) => {
+          this.errorMessage.set(
+            extractApiErrorMessage(error, 'Não foi possível carregar as postagens.')
+          );
+        },
+      });
   }
 
   protected onNewPostInput(event: Event): void {
-    const value = (event.target as HTMLTextAreaElement).value;
-    this.newPostContent.set(value);
+    this.newPostContent.set((event.target as HTMLTextAreaElement).value);
   }
 
   protected createPost(): void {
-    const text = this.newPostContent().trim();
-    if (!text) {
+    const content = this.newPostContent().trim();
+    if (!content || this.isCreating()) {
       return;
     }
 
-    const author = this.currentStudent();
-    const authorName = author?.name ?? 'Aluno convidado';
+    this.errorMessage.set(null);
+    this.isCreating.set(true);
+    this.postService
+      .create({ content })
+      .pipe(finalize(() => this.isCreating.set(false)))
+      .subscribe({
+        next: (post) => {
+          this.posts.update((posts) => [post, ...posts]);
+          this.newPostContent.set('');
+        },
+        error: (error) => {
+          this.errorMessage.set(
+            extractApiErrorMessage(error, 'Não foi possível publicar a postagem.')
+          );
+        },
+      });
+  }
 
-    const newPost: MockPost = {
-      id: Date.now(),
-      authorId: author?.id ?? 1,
-      authorName,
-      authorHandle: '@aluno.rede',
-      courseLabel: author?.course ?? 'Rede do Aluno',
-      timeAgo: 'agora',
-      content: text,
-      likes: 0,
-      likedByMe: false,
-    };
+  protected onPostUpdated(updated: PostResponseDTO): void {
+    this.posts.update((posts) =>
+      posts.map((post) => (post.id === updated.id ? updated : post))
+    );
+  }
 
-    this.mockPosts.update((list) => [newPost, ...list]);
-    this.newPostContent.set('');
+  protected onPostDeleted(postId: number): void {
+    this.posts.update((posts) => posts.filter((post) => post.id !== postId));
   }
 }
