@@ -8,11 +8,13 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.redesocial.backend.model.Comment;
+import com.redesocial.backend.model.Follow;
 import com.redesocial.backend.model.Post;
 import com.redesocial.backend.model.PostLike;
 import com.redesocial.backend.model.Student;
 import com.redesocial.backend.model.StudyGroup;
 import com.redesocial.backend.repository.CommentRepository;
+import com.redesocial.backend.repository.FollowRepository;
 import com.redesocial.backend.repository.PostLikeRepository;
 import com.redesocial.backend.repository.PostRepository;
 import com.redesocial.backend.repository.StudentRepository;
@@ -22,6 +24,7 @@ import com.redesocial.backend.repository.StudyGroupRepository;
 public class DataSeeder implements CommandLineRunner {
 
     private final StudentRepository studentRepository;
+    private final FollowRepository followRepository;
     private final PostRepository postRepository;
     private final CommentRepository commentRepository;
     private final PostLikeRepository postLikeRepository;
@@ -30,12 +33,14 @@ public class DataSeeder implements CommandLineRunner {
 
     public DataSeeder(
         StudentRepository studentRepository,
+        FollowRepository followRepository,
         PostRepository postRepository,
         CommentRepository commentRepository,
         PostLikeRepository postLikeRepository,
         StudyGroupRepository studyGroupRepository
     ) {
         this.studentRepository = studentRepository;
+        this.followRepository = followRepository;
         this.postRepository = postRepository;
         this.commentRepository = commentRepository;
         this.postLikeRepository = postLikeRepository;
@@ -129,6 +134,21 @@ public class DataSeeder implements CommandLineRunner {
             createLike(post3, elena),
             createLike(post5, carla)
         ));
+
+        List<Follow> follows = List.of(
+            createFollow(ana, bruno),
+            createFollow(ana, carla),
+            createFollow(ana, diego),
+            createFollow(bruno, ana),
+            createFollow(bruno, diego),
+            createFollow(carla, ana),
+            createFollow(carla, elena),
+            createFollow(diego, bruno),
+            createFollow(elena, ana),
+            createFollow(elena, carla)
+        );
+        followRepository.saveAll(follows);
+        studentRepository.saveAll(List.of(ana, bruno, carla, diego, elena));
     }
 
     private Student createStudent(
@@ -191,5 +211,11 @@ public class DataSeeder implements CommandLineRunner {
         like.setPost(post);
         like.setStudent(student);
         return like;
+    }
+
+    private Follow createFollow(Student follower, Student followed) {
+        follower.setFollowingCount(follower.getFollowingCount() + 1);
+        followed.setFollowersCount(followed.getFollowersCount() + 1);
+        return new Follow(follower, followed);
     }
 }
