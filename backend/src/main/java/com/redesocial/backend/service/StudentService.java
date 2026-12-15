@@ -7,7 +7,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.redesocial.backend.dto.student.StudentProfileResponseDTO;
 import com.redesocial.backend.dto.student.StudentSummaryDTO;
 import com.redesocial.backend.dto.student.StudentUpdateRequestDTO;
@@ -45,7 +44,7 @@ public class StudentService{
     }
 
     @Transactional
-    public StudentProfileResponseDTO updateProfile(Long id, Long currentStudentId, StudentUpdateRequestDTO dto){
+    public StudentProfileResponseDTO update(Long id, Long currentStudentId, StudentUpdateRequestDTO dto){
         if (!id.equals(currentStudentId)) throw new ForbiddenActionException("Você só pode editar o próprio perfil");
         
         Student student = findStudentOrThrow(id);
@@ -73,7 +72,7 @@ public class StudentService{
     }
 
     @Transactional
-    public void softDelete(Long id, Long currentStudentId){
+    public void delete(Long id, Long currentStudentId){
         if (!id.equals(currentStudentId)) throw new ForbiddenActionException("Você não pode deletar o perfil de outra pessoa");
 
         Student student = findStudentOrThrow(id);
