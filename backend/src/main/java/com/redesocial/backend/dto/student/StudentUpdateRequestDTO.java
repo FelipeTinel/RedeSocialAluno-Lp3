@@ -3,6 +3,7 @@ package com.redesocial.backend.dto.student;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Max;
@@ -34,5 +35,9 @@ public record StudentUpdateRequestDTO(
     
     @NotBlank(message="O estudante deve estar em algum curso")
     @Size(max=120,message="O nome do curso não deve ultrapassar 120 caracteres")
-    String course
+    String course,
+
+    @Size(max=20, message="A cor do banner não deve ultrapassar 20 caracteres")
+    @Pattern(regexp = "^$|^#[0-9a-fA-F]{6}$", message = "A cor do banner deve estar no formato hexadecimal (#RRGGBB)")
+    String bannerColor
 ){}
