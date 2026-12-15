@@ -13,7 +13,6 @@ describe('Register', () => {
   const sampleResponse: AuthResponseDTO = {
     student: {
       id: 1,
-      registration: '202610001',
       name: 'Ana Souza',
       email: 'ana.souza@uneb.br',
       course: 'Sistemas de Informação',

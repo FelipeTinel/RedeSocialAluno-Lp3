@@ -4,12 +4,33 @@
     aria-labelledby="profile-name"
   >
     <div
-      class="h-32 w-full rounded-[1.5rem] bg-[#160b8a] sm:h-36"
-      style="background-image: radial-gradient(circle at 12% 10%, #a5f3fc 0%, transparent 45%), radial-gradient(circle at 88% 12%, #d8b4fe 0%, transparent 48%), radial-gradient(circle at 82% 62%, #e0f2fe 0%, transparent 52%), radial-gradient(circle at 22% 58%, #1e1b9b 0%, transparent 58%), radial-gradient(circle at 50% 95%, #7c6cf6 0%, transparent 60%);"
+      class="h-32 w-full rounded-[1.5rem] bg-[#160b8a] transition-colors sm:h-36"
+      [style.backgroundColor]="profile()?.bannerColor || '#160b8a'"
+      [style.backgroundImage]="
+        profile()?.bannerColor
+          ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(15, 23, 42, 0.18) 100%)'
+          : 'radial-gradient(circle at 12% 10%, #a5f3fc 0%, transparent 45%), radial-gradient(circle at 88% 12%, #d8b4fe 0%, transparent 48%), radial-gradient(circle at 82% 62%, #e0f2fe 0%, transparent 52%), radial-gradient(circle at 22% 58%, #1e1b9b 0%, transparent 58%), radial-gradient(circle at 50% 95%, #7c6cf6 0%, transparent 60%)'
+      "
       aria-hidden="true"
     ></div>
 
     <div class="px-5 pb-6 pt-4 sm:px-8 sm:pb-8">
+      @if (errorMessage()) {
+        <div
+          class="mb-4 flex items-start justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          role="alert"
+        >
+          <span>{{ errorMessage() }}</span>
+          <button
+            type="button"
+            class="shrink-0 rounded p-0.5 text-red-500 hover:bg-red-100 cursor-pointer"
+            aria-label="Fechar mensagem de erro"
+            (click)="onDismissError()"
+          >
+            ✕
+          </button>
+        </div>
+      }
       @if (profile(); as currentProfile) {
         <header class="-mt-14 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
           <div class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:gap-5">
@@ -35,9 +56,6 @@
               >
                 {{ currentProfile.name }}
               </h1>
-              <p class="mt-1 text-xs font-medium text-slate-500">
-                Matrícula {{ currentProfile.registration }}
-              </p>
             </div>
           </div>
 

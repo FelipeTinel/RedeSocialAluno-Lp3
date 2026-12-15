@@ -86,7 +86,6 @@ public class CommentService {
         Student author = comment.getAuthor();
         StudentSummaryDTO authorSummary = new StudentSummaryDTO(
             author.getId(),
-            author.getRegistration(),
             author.getName(),
             author.getEmail(),
             author.getCourse(),
