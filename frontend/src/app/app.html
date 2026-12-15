@@ -1,6 +1,6 @@
 @if (globalErrorMessage()) {
   <div
-    class="fixed right-4 top-4 z-50 flex max-w-md items-start justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 shadow-lg"
+    class="fixed inset-x-4 top-4 z-50 flex items-start justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 shadow-lg sm:left-auto sm:right-4 sm:max-w-md"
     role="alert"
     aria-live="assertive"
   >
@@ -55,19 +55,6 @@
             >
               <span>Buscar alunos</span>
             </a>
-
-            <button
-              type="button"
-              (click)="selectMainSection('direct')"
-              class="flex items-center justify-center rounded-xl px-3 py-2 text-center text-xs font-semibold transition cursor-pointer sm:text-sm md:justify-between md:px-3.5 md:py-2.5 md:text-left"
-              [class]="
-                activeMainSection() === 'direct'
-                  ? 'bg-[#4f46e5]/10 text-[#4f46e5]'
-                  : 'text-slate-700 hover:bg-slate-100'
-              "
-            >
-              <span>Direct</span>
-            </button>
 
             <a
               routerLink="/study-groups"

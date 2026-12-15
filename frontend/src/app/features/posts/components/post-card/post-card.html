@@ -42,7 +42,7 @@
         <p class="mt-0.5 text-xs text-slate-500">
           <time [attr.datetime]="currentPost().createdAt">{{ currentPost().createdAt | dateBr }}</time>
           @if (isEdited()) {
-            <span class="ml-1 text-slate-400">(editado)</span>
+            <span class="ml-1 text-slate-500">(editado)</span>
           }
         </p>
       </div>
@@ -120,7 +120,7 @@
           <span
             class="shrink-0"
             [class.text-red-600]="editForm.controls.content.value.length > 500"
-            [class.text-slate-400]="editForm.controls.content.value.length <= 500"
+            [class.text-slate-500]="editForm.controls.content.value.length <= 500"
           >
             {{ editForm.controls.content.value.length }}/500
           </span>
