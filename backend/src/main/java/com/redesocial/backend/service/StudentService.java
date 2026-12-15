@@ -38,11 +38,6 @@ public class StudentService{
         return students.map(student -> toSummary(student));
     }
 
-    @Transactional(readOnly=true)
-    public StudentProfileResponseDTO findById(Long id){
-        return toProfile(findStudentOrThrow(id));
-    }
-
     @Transactional
     public StudentProfileResponseDTO update(Long id, Long currentStudentId, StudentUpdateRequestDTO dto){
         if (!id.equals(currentStudentId)) throw new ForbiddenActionException("Você só pode editar o próprio perfil");
@@ -94,7 +89,6 @@ public class StudentService{
     private StudentSummaryDTO toSummary(Student student){
         return new StudentSummaryDTO(
             student.getId(),
-            student.getRegistration(),
             student.getName(),
             student.getEmail(),
             student.getCourse(),
@@ -106,16 +100,17 @@ public class StudentService{
     private StudentProfileResponseDTO toProfile(Student student){
         return new StudentProfileResponseDTO(
             student.getId(),
-            student.getRegistration(),
             student.getName(),
             student.getEmail(),
             student.getCourse(),
             student.getSemester(),
-            student.getBio(),
             student.getAvatarUrl(),
+            student.getBio(),
+            student.getBannerColor(),
             student.getFollowersCount(),
             student.getFollowingCount(),
-            false
+            false,
+            true
         );
     }
 }

@@ -2,12 +2,6 @@ import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../auth/services/auth.service';
 
-export type HomeNavSection =
-  | 'posts'
-  | 'search-user'
-  | 'direct'
-  | 'notifications';
-
 interface MockPost {
   id: number;
   authorId: number;
@@ -30,7 +24,6 @@ export class HomePage {
   private readonly authService = inject(AuthService);
 
   protected readonly currentStudent = this.authService.currentStudent;
-  protected readonly activeSection = signal<HomeNavSection>('posts');
   protected readonly newPostContent = signal('');
 
   protected readonly mockPosts = signal<MockPost[]>([
@@ -59,10 +52,6 @@ export class HomePage {
       likedByMe: false,
     },
   ]);
-
-  protected selectSection(section: HomeNavSection): void {
-    this.activeSection.set(section);
-  }
 
   protected goToLogin(): void {
     void this.router.navigate(['/login']);

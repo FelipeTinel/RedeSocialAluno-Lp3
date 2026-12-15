@@ -26,18 +26,19 @@ public class StudentProfileService {
             .filter(x -> x.getDeletedAt() == null)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Aluno não encontrado"));
 
-        boolean own = s.getId().equals(viewerId);
-        boolean following = !own && followRepo.existsByFollowerIdAndFollowedId(viewerId, studentId);
+        boolean own = viewerId != null && s.getId().equals(viewerId);
+        boolean following = viewerId != null && !own
+            && followRepo.existsByFollowerIdAndFollowedId(viewerId, studentId);
 
         return new StudentProfileResponseDTO(
             s.getId(),
-            s.getRegistration(),
             s.getName(),
             own ? s.getEmail() : null, // e-mail só aparece no próprio perfil
             s.getCourse(),
             s.getSemester(),
             s.getAvatarUrl(),
             s.getBio(),
+            s.getBannerColor(),
             s.getFollowersCount(),
             s.getFollowingCount(),
             following,

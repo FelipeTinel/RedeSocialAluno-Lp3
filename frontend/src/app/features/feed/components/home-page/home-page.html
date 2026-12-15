@@ -1,218 +1,96 @@
 <main class="min-h-screen px-4 py-6 sm:px-6 lg:px-8">
-  <div class="mx-auto max-w-2xl space-y-5">
-    <header class="rounded-[1.75rem] bg-white p-4 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.14)] sm:p-5">
-      <h1 class="text-lg font-extrabold tracking-tight text-slate-900">
-        Feed de postagens
-      </h1>
-      <p class="mt-0.5 text-xs text-slate-500">
-        Acompanhe novidades e publicações da turma.
-      </p>
-    </header>
-
-    @for (post of mockPosts; track post.id) {
-      <article
-        class="rounded-[1.75rem] bg-white p-5 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.14)] sm:p-6"
-      >
-        <div class="flex items-start justify-between gap-3">
-          <div class="flex min-w-0 items-center gap-3">
-            <div
-              class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#4f46e5] to-[#513cff] text-sm font-extrabold text-white"
-              aria-hidden="true"
-            >
-              {{ post.authorName.slice(0, 1).toUpperCase() }}
-            </div>
-            <div class="min-w-0">
-              <p class="truncate text-sm font-bold text-slate-900">
-                {{ post.authorName }}
-              </p>
-              <p class="truncate text-xs text-slate-500">
-                {{ post.authorHandle }} • {{ post.courseLabel }}
-              </p>
-            </div>
-          </div>
-          <span class="shrink-0 text-xs font-medium text-slate-400">
-            {{ post.timeAgo }}
-          </span>
-        </div>
-
-        <p class="mt-4 rounded-xl border border-slate-100 bg-[#f4f3ff]/60 px-4 py-3 text-sm leading-relaxed text-slate-700">
-          {{ post.content }}
+  <section class="mx-auto max-w-2xl space-y-5">
+      <header class="rounded-[1.75rem] bg-white p-4 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.14)] sm:p-5">
+        <h2 class="text-lg font-extrabold tracking-tight text-slate-900">
+          Feed de postagens
+        </h2>
+        <p class="mt-0.5 text-xs text-slate-500">
+          Acompanhe novidades e publicações da turma.
         </p>
+      </header>
 
-          <button
-            type="button"
-            (click)="selectSection('search-user')"
-            class="flex items-center justify-center rounded-xl px-3 py-2 text-center text-xs font-semibold transition cursor-pointer sm:text-sm md:justify-between md:px-3.5 md:py-2.5 md:text-left"
-            [class]="
-              activeSection() === 'search-user'
-                ? 'bg-[#4f46e5]/10 text-[#4f46e5]'
-                : 'text-slate-700 hover:bg-slate-100'
-            "
-          >
-            <span>Procurar usuário</span>
-          </button>
-
-          <button
-            type="button"
-            (click)="selectSection('direct')"
-            class="flex items-center justify-center rounded-xl px-3 py-2 text-center text-xs font-semibold transition cursor-pointer sm:text-sm md:justify-between md:px-3.5 md:py-2.5 md:text-left"
-            [class]="
-              activeSection() === 'direct'
-                ? 'bg-[#4f46e5]/10 text-[#4f46e5]'
-                : 'text-slate-700 hover:bg-slate-100'
-            "
-          >
-            <span>Direct</span>
-          </button>
-
-          <button
-            type="button"
-            (click)="selectSection('notifications')"
-            class="flex items-center justify-center rounded-xl px-3 py-2 text-center text-xs font-semibold transition cursor-pointer sm:text-sm md:justify-between md:px-3.5 md:py-2.5 md:text-left"
-            [class]="
-              activeSection() === 'notifications'
-                ? 'bg-[#4f46e5]/10 text-[#4f46e5]'
-                : 'text-slate-700 hover:bg-slate-100'
-            "
-          >
-            <span>Notificações</span>
-          </button>
-
-          <button
-            type="button"
-            (click)="goToProfile()"
-            class="col-span-2 flex items-center justify-center rounded-xl px-3 py-2 text-center text-xs font-semibold text-slate-700 transition hover:bg-slate-100 cursor-pointer sm:col-span-1 sm:text-sm md:justify-between md:px-3.5 md:py-2.5 md:text-left"
-          >
-            <span>Perfil</span>
-          </button>
-        </nav>
-      </div>
-
-      <!-- Ações de Login / Cadastro -->
-      <div class="mt-4 grid grid-cols-2 gap-2 border-t border-slate-200/80 pt-4 md:mt-0 md:flex md:flex-col">
-        <button
-          type="button"
-          (click)="goToLogin()"
-          class="w-full rounded-xl bg-gradient-to-r from-[#4f46e5] to-[#513cff] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_12px_24px_-8px_rgba(79,70,229,0.6)] transition hover:brightness-105 cursor-pointer sm:text-sm"
+      <section
+        class="rounded-[1.75rem] bg-white p-4 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.14)] sm:p-5"
+        aria-label="Criar nova postagem"
+      >
+        <label
+          for="new-post-textarea"
+          class="block text-xs font-bold uppercase tracking-wider text-[#4f46e5]"
         >
-          Login
-        </button>
-        <button
-          type="button"
-          (click)="goToRegister()"
-          class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer sm:text-sm"
-        >
-          Cadastro
-        </button>
-      </div>
-    </aside>
+          Nova postagem
+        </label>
+        <textarea
+          id="new-post-textarea"
+          rows="3"
+          [value]="newPostContent()"
+          (input)="onNewPostInput($event)"
+          placeholder="Compartilhe algo com a turma..."
+          class="mt-2 w-full rounded-xl border border-slate-200 bg-[#f4f3ff]/50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#4f46e5] focus:bg-white"
+        ></textarea>
+        <div class="mt-3 flex justify-end">
+          <button
+            type="button"
+            (click)="createPost()"
+            [disabled]="!newPostContent().trim()"
+            class="rounded-xl bg-gradient-to-r from-[#4f46e5] to-[#513cff] px-4 py-2 text-xs font-semibold text-white shadow-[0_12px_24px_-8px_rgba(79,70,229,0.6)] transition hover:brightness-105 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+          >
+            Publicar
+          </button>
+        </div>
+      </section>
 
-    <!-- Área central de postagens -->
-    <main class="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-2xl space-y-5">
-        <header class="rounded-md bg-white p-4 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.14)] sm:p-5">
-          <h2 class="text-lg font-extrabold tracking-tight text-slate-900">
-            Feed de postagens
-          </h2>
-          <p class="mt-0.5 text-xs text-slate-500">
-            Acompanhe novidades e publicações da turma.
+      @for (post of mockPosts(); track post.id) {
+        <article class="rounded-[1.75rem] bg-white p-5 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.14)] sm:p-6">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex min-w-0 items-center gap-3">
+              <div
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#4f46e5] to-[#513cff] text-sm font-extrabold text-white"
+                aria-hidden="true"
+              >
+                {{ post.authorName.slice(0, 1).toUpperCase() }}
+              </div>
+              <div class="min-w-0">
+                <a
+                  [routerLink]="['/students', post.authorId]"
+                  class="block truncate text-sm font-bold text-slate-900 hover:text-[#4f46e5] hover:underline"
+                >
+                  {{ post.authorName }}
+                </a>
+                <p class="truncate text-xs text-slate-500">
+                  {{ post.authorHandle }} • {{ post.courseLabel }}
+                </p>
+              </div>
+            </div>
+            <span class="shrink-0 text-xs font-medium text-slate-400">
+              {{ post.timeAgo }}
+            </span>
+          </div>
+
+          <p class="mt-4 rounded-xl border border-slate-100 bg-[#f4f3ff]/60 px-4 py-3 text-sm leading-relaxed text-slate-700">
+            {{ post.content }}
           </p>
-        </header>
 
-        <!-- Criar nova postagem -->
-        <section
-          class="rounded-md bg-white p-4 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.14)] sm:p-5"
-          aria-label="Criar nova postagem"
-        >
-          <label
-            for="new-post-textarea"
-            class="block text-xs font-bold uppercase tracking-wider text-[#4f46e5]"
-          >
-            Nova postagem
-          </label>
-          <textarea
-            id="new-post-textarea"
-            rows="3"
-            [value]="newPostContent()"
-            (input)="onNewPostInput($event)"
-            placeholder="Compartilhe algo com a turma..."
-            class="mt-2 w-full rounded-md border border-slate-200 bg-[#f4f3ff]/50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#4f46e5] focus:bg-white"
-          ></textarea>
-          <div class="mt-3 flex justify-end">
+          <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
             <button
               type="button"
-              (click)="createPost()"
-              [disabled]="!newPostContent().trim()"
-              class="rounded-md bg-gradient-to-r from-[#4f46e5] to-[#513cff] px-4 py-2 text-xs font-semibold text-white shadow-[0_12px_24px_-8px_rgba(79,70,229,0.6)] transition hover:brightness-105 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+              (click)="toggleLike(post.id)"
+              class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold transition cursor-pointer"
+              [class]="
+                post.likedByMe
+                  ? 'bg-sky-50 text-sky-600'
+                  : 'text-slate-500 hover:bg-slate-100 hover:text-sky-600'
+              "
+              [attr.aria-pressed]="post.likedByMe ?? false"
             >
-              Publicar
+              @if (post.likedByMe) {
+                <span class="text-sm leading-none text-sky-500" aria-hidden="true">💙</span>
+              } @else {
+                <span class="text-sm leading-none text-sky-500/80" aria-hidden="true">🩵</span>
+              }
+              <span>{{ post.likes }} curtidas</span>
             </button>
           </div>
-        </section>
-
-        @for (post of mockPosts(); track post.id) {
-          <article
-            class="rounded-md bg-white p-5 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.14)] sm:p-6"
-          >
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex min-w-0 items-center gap-3">
-                <div
-                  class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-gradient-to-br from-[#4f46e5] to-[#513cff] text-sm font-extrabold text-white"
-                  aria-hidden="true"
-                >
-                  {{ post.authorName.slice(0, 1).toUpperCase() }}
-                </div>
-                <div class="min-w-0">
-                  <a
-                    [routerLink]="['/students', post.authorId]"
-                    class="block truncate text-sm font-bold text-slate-900 hover:text-[#4f46e5] hover:underline"
-                  >
-                    {{ post.authorName }}
-                  </a>
-                  <p class="truncate text-xs text-slate-500">
-                    {{ post.authorHandle }} • {{ post.courseLabel }}
-                  </p>
-                </div>
-              </div>
-              <span class="shrink-0 text-xs font-medium text-slate-400">
-                {{ post.timeAgo }}
-              </span>
-            </div>
-
-            <p class="mt-4 rounded-md border border-slate-100 bg-[#f4f3ff]/60 px-4 py-3 text-sm leading-relaxed text-slate-700">
-              {{ post.content }}
-            </p>
-
-            <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-slate-500">
-              <button
-                type="button"
-                (click)="toggleLike(post.id)"
-                class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold transition cursor-pointer"
-                [class]="
-                  post.likedByMe
-                    ? 'bg-sky-50 text-sky-600'
-                    : 'text-slate-500 hover:bg-slate-100 hover:text-sky-600'
-                "
-                [attr.aria-pressed]="post.likedByMe ?? false"
-              >
-                @if (post.likedByMe) {
-                  <span class="text-sm leading-none text-sky-500" aria-hidden="true">💙</span>
-                } @else {
-                  <span class="text-sm leading-none text-sky-500/80" aria-hidden="true">🩵</span>
-                }
-                <span>{{ post.likes }}</span>
-              </button>
-
-            </div>
-          </article>
-        }
-      </div>
-    </main>
-        <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-slate-500">
-          <span>{{ post.likes }} curtidas</span>
-          <span>Em breve</span>
-        </div>
-      </article>
-    }
-  </div>
+        </article>
+      }
+  </section>
 </main>

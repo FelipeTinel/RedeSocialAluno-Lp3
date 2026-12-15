@@ -24,6 +24,6 @@ public class StudentProfileController {
     @GetMapping("/{id}")
     public StudentProfileResponseDTO byId(@PathVariable Long id,
                                           @AuthenticationPrincipal StudentUserDetails me) {
-        return service.getProfile(id, me.getId());
+        return service.getProfile(id, me == null ? null : me.getId());
     }
 }

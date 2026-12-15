@@ -69,6 +69,7 @@ export class UserProfile {
   }
 
   protected onDismissError(): void {
+    this.error.set(null);
     this.dismissError.emit();
   }
 

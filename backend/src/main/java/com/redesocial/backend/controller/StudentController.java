@@ -47,15 +47,6 @@ public class StudentController {
         return ResponseEntity.ok(students);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<StudentProfileResponseDTO> findById(
-        @PathVariable @Positive Long id
-    ) {
-        StudentProfileResponseDTO student = studentService.findById(id);
-
-        return ResponseEntity.ok(student);
-    }
-
     @PutMapping("/{id}")
     public ResponseEntity<StudentProfileResponseDTO> update(
         @PathVariable @Positive Long id,
