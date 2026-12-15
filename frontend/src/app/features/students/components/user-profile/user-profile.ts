@@ -3,7 +3,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { catchError, of, switchMap, tap } from 'rxjs';
+import { catchError, finalize, of, switchMap, tap } from 'rxjs';
+import { extractApiErrorMessage } from '../../../../shared/utils/http-error.util';
 import type { StudentProfileResponseDTO } from '../../dtos/student-profile.dto';
 import { FollowService } from '../../services/follow.service';
 import { StudentService } from '../../services/student.service';
@@ -24,6 +25,7 @@ export class UserProfile {
   protected readonly profile = signal<StudentProfileResponseDTO | undefined>(undefined);
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
+  protected readonly feedbackMessage = signal<string | null>(null);
   protected readonly pending = signal(false);
 
   editProfile = output<void>();
@@ -35,6 +37,7 @@ export class UserProfile {
         tap(() => {
           this.loading.set(true);
           this.error.set(null);
+          this.feedbackMessage.set(null);
         }),
         switchMap((params) => {
           const id = params.get('id');
@@ -73,6 +76,10 @@ export class UserProfile {
     this.dismissError.emit();
   }
 
+  protected onDismissFeedback(): void {
+    this.feedbackMessage.set(null);
+  }
+
   protected goBack(): void {
     if (window.history.length > 1) {
       this.location.back();
@@ -86,20 +93,37 @@ export class UserProfile {
     if (!current || this.pending()) return;
 
     this.pending.set(true);
+    this.error.set(null);
+    this.feedbackMessage.set(null);
     const request$ = wantsToFollow
       ? this.followService.follow(current.id)
       : this.followService.unfollow(current.id);
 
-    request$.subscribe({
-      next: () => {
-        this.profile.set({
-          ...current,
-          isFollowing: wantsToFollow,
-          followersCount: Math.max(0, current.followersCount + (wantsToFollow ? 1 : -1)),
-        });
-        this.pending.set(false);
-      },
-      error: () => this.pending.set(false),
-    });
+    request$
+      .pipe(finalize(() => this.pending.set(false)))
+      .subscribe({
+        next: () => {
+          this.profile.set({
+            ...current,
+            isFollowing: wantsToFollow,
+            followersCount: Math.max(0, current.followersCount + (wantsToFollow ? 1 : -1)),
+          });
+          this.feedbackMessage.set(
+            wantsToFollow
+              ? `Você começou a seguir ${current.name}.`
+              : `Você deixou de seguir ${current.name}.`
+          );
+        },
+        error: (err) => {
+          this.error.set(
+            extractApiErrorMessage(
+              err,
+              wantsToFollow
+                ? 'Não foi possível seguir este aluno.'
+                : 'Não foi possível deixar de seguir este aluno.'
+            )
+          );
+        },
+      });
   }
 }
