@@ -34,3 +34,13 @@ export interface PostLikeResponseDTO {
   likesCount: number;
   likedByMe: boolean;
 }
+
+export interface PostReportRequestDTO {
+  reason: string;
+}
+
+export interface PostReportResponseDTO {
+  postId: number;
+  reportsCount: number;
+  hidden: boolean;
+}
