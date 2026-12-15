@@ -10,7 +10,6 @@ import { UserProfile } from './features/students/components/user-profile/user-pr
 import { StudyGroupDetail } from './features/study-groups/components/study-group-detail/study-group-detail';
 import { StudyGroupForm } from './features/study-groups/components/study-group-form/study-group-form';
 import { StudyGroupList } from './features/study-groups/components/study-group-list/study-group-list';
-import { StudentSearch } from './features/students/components/student-search/student-search';
 
 export const routes: Routes = [
   { path: '', component: HomePage },
@@ -20,7 +19,6 @@ export const routes: Routes = [
   { path: 'study-groups/new', component: StudyGroupForm, canActivate: [authGuard] },
   { path: 'study-groups/edit/:id', component: StudyGroupForm, canActivate: [authGuard] },
   { path: 'study-groups/:id', component: StudyGroupDetail },
-  { path: 'students', component: StudentSearch },
   { path: 'students', component: StudentList },
   { path: 'students/:id', component: UserProfile },   
   { path: 'user-profile', component: UserProfile, canActivate: [authGuard] },
