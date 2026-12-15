@@ -48,18 +48,13 @@
               <span>Postagens</span>
             </a>
 
-            <button
-              type="button"
-              (click)="selectMainSection('search-user')"
+            <a
+              routerLink="/students"
+              routerLinkActive="bg-[#4f46e5]/10 text-[#4f46e5]"
               class="flex items-center justify-center rounded-xl px-3 py-2 text-center text-xs font-semibold transition cursor-pointer sm:text-sm md:justify-between md:px-3.5 md:py-2.5 md:text-left"
-              [class]="
-                activeMainSection() === 'search-user'
-                  ? 'bg-[#4f46e5]/10 text-[#4f46e5]'
-                  : 'text-slate-700 hover:bg-slate-100'
-              "
             >
               <span>Procurar usuário</span>
-            </button>
+            </a>
 
             <button
               type="button"
