@@ -20,6 +20,6 @@ export const routes: Routes = [
   { path: 'study-groups/:id', component: StudyGroupDetail },
   { path: 'user-profile', component: UserProfile, canActivate: [authGuard] },
   { path: 'edit-profile', component: EditProfile, canActivate: [authGuard] },
-  { path: 'notifications', component: NotificationList },
+  { path: 'notifications', component: NotificationList, canActivate: [authGuard] },
   { path: '**', redirectTo: '' },
 ];
