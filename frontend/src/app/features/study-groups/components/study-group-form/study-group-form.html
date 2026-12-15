@@ -19,10 +19,10 @@
         />
       } @else {
         <div class="cover flex h-40 w-full flex-col justify-end p-6 text-white">
-          <span class="w-fit rounded-full bg-white/20 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
+          <span class="w-fit max-w-full truncate rounded-full bg-white/20 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
             {{ form.controls.subject.value.trim() || 'Disciplina' }}
           </span>
-          <p class="mt-2 text-xl font-bold">
+          <p class="mt-2 line-clamp-2 break-words text-xl font-bold">
             {{ form.controls.name.value.trim() || 'Novo grupo de estudo' }}
           </p>
         </div>
