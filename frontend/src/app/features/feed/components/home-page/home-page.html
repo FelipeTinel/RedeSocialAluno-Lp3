@@ -73,13 +73,15 @@
         Ainda não há postagens. Seja a primeira pessoa a publicar!
       </p>
     } @else {
-      @for (post of posts(); track post.id) {
-        <app-post-card
-          [post]="post"
-          (postUpdated)="onPostUpdated($event)"
-          (postDeleted)="onPostDeleted($event)"
-        />
-      }
+      <div class="space-y-8">
+        @for (post of posts(); track post.id) {
+          <app-post-card
+            [post]="post"
+            (postUpdated)="onPostUpdated($event)"
+            (postDeleted)="onPostDeleted($event)"
+          />
+        }
+      </div>
     }
   </section>
 </main>

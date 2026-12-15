@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
@@ -90,6 +91,7 @@ describe('PostCard', () => {
     await TestBed.configureTestingModule({
       imports: [PostCard],
       providers: [
+        provideRouter([]),
         { provide: PostService, useValue: postServiceMock },
         {
           provide: AuthService,
@@ -110,6 +112,17 @@ describe('PostCard', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.textContent).toContain('Ana Souza');
     expect(element.textContent).toContain('Alguém tem o resumo da aula de LP3?');
+  });
+
+  it('deve abrir o perfil do autor ao clicar no nome', async () => {
+    const fixture = TestBed.createComponent(PostCard);
+    fixture.componentRef.setInput('post', samplePost);
+    await fixture.whenStable();
+
+    const authorLink = (fixture.nativeElement as HTMLElement).querySelector(
+      'a'
+    ) as HTMLAnchorElement;
+    expect(authorLink.getAttribute('href')).toBe('/students/1');
   });
 
   it('deve ocultar botões de editar e excluir para quem não é o autor', async () => {

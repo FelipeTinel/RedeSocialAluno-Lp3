@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../auth/services/auth.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
@@ -14,7 +15,7 @@ import { PostComments } from '../post-comments/post-comments';
 @Component({
   selector: 'app-post-card',
   standalone: true,
-  imports: [ReactiveFormsModule, ConfirmDialog, DateBrPipe, PostComments],
+  imports: [ReactiveFormsModule, ConfirmDialog, DateBrPipe, PostComments, RouterLink],
   templateUrl: './post-card.html',
 })
 export class PostCard {

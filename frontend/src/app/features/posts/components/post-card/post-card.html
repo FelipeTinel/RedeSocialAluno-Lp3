@@ -5,25 +5,35 @@
   <header class="flex items-start justify-between gap-3">
     <div class="flex min-w-0 items-center gap-3">
       @if (currentPost().author.avatarUrl) {
-        <img
-          [src]="currentPost().author.avatarUrl!"
-          [alt]="'Foto de perfil de ' + currentPost().author.name"
-          class="h-11 w-11 shrink-0 rounded-full object-cover ring-1 ring-slate-200"
-        />
+        <a
+          [routerLink]="['/students', currentPost().author.id]"
+          [attr.aria-label]="'Ver perfil de ' + currentPost().author.name"
+          class="shrink-0 rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        >
+          <img
+            [src]="currentPost().author.avatarUrl!"
+            [alt]="'Foto de perfil de ' + currentPost().author.name"
+            class="h-11 w-11 rounded-full object-cover ring-1 ring-slate-200"
+          />
+        </a>
       } @else {
-        <div
-          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700"
-          aria-hidden="true"
+        <a
+          [routerLink]="['/students', currentPost().author.id]"
+          [attr.aria-label]="'Ver perfil de ' + currentPost().author.name"
+          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
         >
           {{ authorInitials() }}
-        </div>
+        </a>
       }
 
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <h3 class="truncate text-sm font-semibold text-slate-900 sm:text-base">
+          <a
+            [routerLink]="['/students', currentPost().author.id]"
+            class="truncate text-sm font-semibold text-slate-900 hover:text-indigo-700 hover:underline focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:text-base"
+          >
             {{ currentPost().author.name }}
-          </h3>
+          </a>
           <span class="truncate rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
             {{ currentPost().author.course }} · {{ currentPost().author.semester }}º sem.
           </span>
