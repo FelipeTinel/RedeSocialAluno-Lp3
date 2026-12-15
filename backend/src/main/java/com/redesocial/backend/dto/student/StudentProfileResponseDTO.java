@@ -12,5 +12,5 @@ public record StudentProfileResponseDTO(
     Integer followersCount,
     Integer followingCount,
     boolean isFollowing,
-    boolean isOwnProfile
+    boolean isMe
 ) {}

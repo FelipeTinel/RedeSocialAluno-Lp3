@@ -21,7 +21,7 @@ import { UserInteraction } from '../user-interaction/user-interaction';
   followersCount: 128,
   followingCount: 84,
   isFollowing: false,
-  isMe: false,
+  isMe: true,
   };
 
 @Component({
