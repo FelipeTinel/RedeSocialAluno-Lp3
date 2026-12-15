@@ -94,25 +94,25 @@ public class StudentService{
     private StudentSummaryDTO toSummary(Student student){
         return new StudentSummaryDTO(
             student.getId(),
-            student.getRegistration(),
             student.getName(),
             student.getEmail(),
             student.getCourse(),
             student.getSemester(),
-            student.getAvatarUrl()
+            student.getAvatarUrl(),
+            student.getBannerColor()
         );
     }
 
     private StudentProfileResponseDTO toProfile(Student student){
         return new StudentProfileResponseDTO(
             student.getId(),
-            student.getRegistration(),
             student.getName(),
             student.getEmail(),
             student.getCourse(),
             student.getSemester(),
             student.getBio(),
             student.getAvatarUrl(),
+            student.getBannerColor(),
             student.getFollowersCount(),
             student.getFollowingCount(),
             false

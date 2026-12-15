@@ -91,7 +91,8 @@ public class StudyGroupPostService {
             author.getEmail(),
             author.getCourse(),
             author.getSemester(),
-            author.getAvatarUrl()
+            author.getAvatarUrl(),
+            author.getBannerColor()
         );
 
         StudyGroup group = post.getStudyGroup();

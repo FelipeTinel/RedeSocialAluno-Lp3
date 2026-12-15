@@ -127,7 +127,8 @@ public class StudyGroupMessageService {
             sender.getEmail(),
             sender.getCourse(),
             sender.getSemester(),
-            sender.getAvatarUrl()
+            sender.getAvatarUrl(),
+            sender.getBannerColor()
         );
 
         return new StudyGroupMessageResponseDTO(

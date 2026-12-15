@@ -121,7 +121,8 @@ public class PostService {
             author.getEmail(),
             author.getCourse(),
             author.getSemester(),
-            author.getAvatarUrl()
+            author.getAvatarUrl(),
+            author.getBannerColor()
         );
 
         long likesCount = postLikeRepository.countByPostId(post.getId());

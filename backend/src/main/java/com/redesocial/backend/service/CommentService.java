@@ -90,7 +90,8 @@ public class CommentService {
             author.getEmail(),
             author.getCourse(),
             author.getSemester(),
-            author.getAvatarUrl()
+            author.getAvatarUrl(),
+            author.getBannerColor()
         );
 
         return new CommentResponseDTO(

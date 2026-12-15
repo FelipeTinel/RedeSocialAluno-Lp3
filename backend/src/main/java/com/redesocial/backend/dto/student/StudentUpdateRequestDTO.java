@@ -24,6 +24,9 @@ public record StudentUpdateRequestDTO(
     @Size(max=500, message="O url do avatar não deve ultrapassar 500 caracteres")
     String avatarUrl,
 
+    @Size(max=20, message="O id da cor não pode ultrapassar 20 caracteres")
+    String bannerColor,
+
     @Size(max=500, message="A bio não deve ultrapassar 500 caracteres")
     String bio,
 
