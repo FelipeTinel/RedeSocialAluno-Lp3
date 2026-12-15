@@ -1,41 +1,67 @@
-import { Component, computed, inject, input, output } from '@angular/core';
-import { Router } from '@angular/router';
-import { AuthService } from '../../../auth/services/auth.service';
+import { Location } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, inject, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { catchError, of, switchMap, tap } from 'rxjs';
 import type { StudentProfileResponseDTO } from '../../dtos/student-profile.dto';
+import { FollowService } from '../../services/follow.service';
+import { StudentService } from '../../services/student.service';
+import { UserInteraction } from '../user-interaction/user-interaction';
 
 @Component({
   selector: 'app-user-profile',
+  imports: [UserInteraction],
   templateUrl: './user-profile.html',
 })
 export class UserProfile {
   private readonly router = inject(Router);
-  private readonly authService = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
+  private readonly studentService = inject(StudentService);
+  private readonly followService = inject(FollowService);
 
-  profile = input<StudentProfileResponseDTO | undefined>(undefined);
-  errorMessage = input<string | null>(null);
+  protected readonly profile = signal<StudentProfileResponseDTO | undefined>(undefined);
+  protected readonly loading = signal(true);
+  protected readonly error = signal<string | null>(null);
+  protected readonly pending = signal(false);
+
   editProfile = output<void>();
   dismissError = output<void>();
 
-  protected readonly resolvedProfile = computed<StudentProfileResponseDTO | null>(() => {
-    const inputProfile = this.profile();
-    if (inputProfile) {
-      return inputProfile;
-    }
+  constructor() {
+    this.route.paramMap
+      .pipe(
+        tap(() => {
+          this.loading.set(true);
+          this.error.set(null);
+        }),
+        switchMap((params) => {
+          const id = params.get('id');
+          const request$ = id
+            ? this.studentService.getById(Number(id))
+            : this.studentService.getMe();
 
-    const currentStudent = this.authService.currentStudent();
-    if (!currentStudent) {
-      return null;
-    }
+          return request$.pipe(
+            catchError((err: HttpErrorResponse) => {
+              this.error.set(this.messageFor(err.status));
+              return of(undefined);
+            }),
+          );
+        }),
+        takeUntilDestroyed(),
+      )
+      .subscribe((p) => {
+        this.profile.set(p);
+        this.loading.set(false);
+      });
+  }
 
-    return {
-      ...currentStudent,
-      bio: null,
-      bannerColor: '#4f46e5',
-      followersCount: 0,
-      followingCount: 0,
-      isFollowing: false,
-    };
-  });
+  private messageFor(status: number): string {
+    if (status === 401) return 'Faça login para ver este perfil.';
+    if (status === 404) return 'Aluno não encontrado.';
+    return 'Não foi possível carregar o perfil.';
+  }
 
   protected onEditClick(): void {
     this.editProfile.emit();
@@ -43,6 +69,37 @@ export class UserProfile {
   }
 
   protected onDismissError(): void {
+    this.error.set(null);
     this.dismissError.emit();
+  }
+
+  protected goBack(): void {
+    if (window.history.length > 1) {
+      this.location.back();
+    } else {
+      void this.router.navigate(['/']);
+    }
+  }
+
+  protected onFollowToggle(wantsToFollow: boolean): void {
+    const current = this.profile();
+    if (!current || this.pending()) return;
+
+    this.pending.set(true);
+    const request$ = wantsToFollow
+      ? this.followService.follow(current.id)
+      : this.followService.unfollow(current.id);
+
+    request$.subscribe({
+      next: () => {
+        this.profile.set({
+          ...current,
+          isFollowing: wantsToFollow,
+          followersCount: Math.max(0, current.followersCount + (wantsToFollow ? 1 : -1)),
+        });
+        this.pending.set(false);
+      },
+      error: () => this.pending.set(false),
+    });
   }
 }

@@ -49,6 +49,7 @@ export class EditProfile {
       followersCount: 0,
       followingCount: 0,
       isFollowing: false,
+      isMe: true,
     };
   });
 
