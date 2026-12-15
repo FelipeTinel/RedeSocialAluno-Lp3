@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
 import { signal } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { AuthService } from '../../../auth/services/auth.service';
@@ -89,7 +89,7 @@ describe('HomePage', () => {
     expect(component).toBeTruthy();
   });
 
-  it('loads real posts into the feed', () => {
+  it('loads real posts with the comments-enabled post card', () => {
     expect(postServiceMock.list).toHaveBeenCalledWith({ page: 0, size: 20 });
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(
       'Postagem carregada do servidor'

@@ -11,6 +11,8 @@ import { filter, finalize, map, startWith } from 'rxjs';
 import { AuthService } from './features/auth/services/auth.service';
 import { GlobalErrorService } from './shared/services/global-error.service';
 
+type MainNavSection = 'search-user' | 'direct' | null;
+
 @Component({
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   selector: 'app-root',
@@ -26,6 +28,7 @@ export class App {
   protected readonly currentStudent = this.authService.currentStudent;
   protected readonly isAuthenticated = this.authService.isAuthenticated;
   protected readonly isLoggingOut = signal(false);
+  protected readonly activeMainSection = signal<MainNavSection>(null);
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
@@ -43,6 +46,10 @@ export class App {
 
   protected dismissGlobalError(): void {
     this.globalErrorService.clear();
+  }
+
+  protected selectMainSection(section: Exclude<MainNavSection, null>): void {
+    this.activeMainSection.set(section);
   }
 
   protected logout(): void {
