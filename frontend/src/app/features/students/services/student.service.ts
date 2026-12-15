@@ -35,6 +35,10 @@ export class StudentService {
     return this.http.get<PageResponseDTO<StudentSummaryDTO>>(this.apiUrl, { params });
   }
 
+  search(searchTerm: string, page = 0, size = 10): Observable<PageResponseDTO<StudentSummaryDTO>> {
+    return this.list({ searchTerm, page, size });
+  }
+
   update(id: number, payload: StudentUpdateRequestDTO): Observable<StudentProfileResponseDTO> {
     return this.http.put<StudentProfileResponseDTO>(`${this.apiUrl}/${id}`, payload);
   }

@@ -1,13 +1,15 @@
 package com.redesocial.backend.service;
 
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.redesocial.backend.exception.ConflictException;
+import com.redesocial.backend.exception.ResourceNotFoundException;
+import com.redesocial.backend.exception.StudentNotFoundException;
 import com.redesocial.backend.model.Follow;
 import com.redesocial.backend.model.Student;
 import com.redesocial.backend.repository.FollowRepository;
 import com.redesocial.backend.repository.StudentRepository;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class FollowService {
@@ -22,37 +24,37 @@ public class FollowService {
 
     @Transactional
     public void follow(Long myId, Long targetId) {
+        // RN03: um aluno não pode seguir a si mesmo
         if (myId.equals(targetId)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Você não pode seguir a si mesmo");
+            throw new ConflictException("Você não pode seguir a si mesmo");
         }
 
-        Student me = studentRepo.findById(myId).orElseThrow();
-        Student target = studentRepo.findById(targetId)
-                .filter(s -> s.getDeletedAt() == null)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Aluno não encontrado"));
+        Student me = studentRepo.findByIdAndDeletedAtIsNull(myId)
+            .orElseThrow(StudentNotFoundException::new);
+        Student target = studentRepo.findByIdAndDeletedAtIsNull(targetId)
+            .orElseThrow(StudentNotFoundException::new);
 
-        // se já segue, não faz nada (evita contar duas vezes)
+        // RN03: um aluno não pode seguir o mesmo aluno duas vezes
         if (followRepo.existsByFollowerIdAndFollowedId(myId, targetId)) {
-            return;
+            throw new ConflictException("Você já segue este aluno");
         }
 
-        followRepo.save(new Follow(myId, targetId));
+        followRepo.save(new Follow(me, target));
         me.setFollowingCount(me.getFollowingCount() + 1);
         target.setFollowersCount(target.getFollowersCount() + 1);
-        // não precisa chamar save(): dentro do @Transactional o JPA percebe a mudança sozinho
     }
 
     @Transactional
     public void unfollow(Long myId, Long targetId) {
-        long deleted = followRepo.deleteByFollowerIdAndFollowedId(myId, targetId);
-        if (deleted == 0) {
-            return; // não seguia, nada a fazer
-        }
+        Student me = studentRepo.findByIdAndDeletedAtIsNull(myId)
+            .orElseThrow(StudentNotFoundException::new);
+        Student target = studentRepo.findByIdAndDeletedAtIsNull(targetId)
+            .orElseThrow(StudentNotFoundException::new);
 
-        Student me = studentRepo.findById(myId).orElseThrow();
-        Student target = studentRepo.findById(targetId).orElseThrow();
+        Follow follow = followRepo.findByFollowerIdAndFollowedId(myId, targetId)
+            .orElseThrow(() -> new ResourceNotFoundException("Você não segue este aluno"));
+
+        followRepo.delete(follow);
         me.setFollowingCount(Math.max(0, me.getFollowingCount() - 1));
         target.setFollowersCount(Math.max(0, target.getFollowersCount() - 1));
     }

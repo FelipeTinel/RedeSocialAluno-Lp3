@@ -64,14 +64,14 @@
         <div class="p-6 sm:p-8">
           <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div class="min-w-0">
-              <span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-[#513cff]">
+              <span class="inline-block max-w-full truncate rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-[#513cff]">
                 {{ currentGroup.subject }}
               </span>
-              <h1 class="mt-2.5 text-2xl font-extrabold tracking-tight text-slate-900">
+              <h1 class="mt-2.5 break-words text-2xl font-extrabold tracking-tight text-slate-900">
                 {{ currentGroup.name }}
               </h1>
               @if (currentGroup.description) {
-                <p class="mt-1.5 text-sm text-slate-600">{{ currentGroup.description }}</p>
+                <p class="mt-1.5 break-words text-sm text-slate-600">{{ currentGroup.description }}</p>
               }
               <p class="mt-2.5 text-xs text-slate-500">
                 Criado por {{ currentGroup.creator.name }} · {{ currentGroup.membersCount }}
@@ -263,9 +263,14 @@
               (ngSubmit)="createPost()"
               novalidate
             >
-              <label for="group-post-content" class="block text-xs font-semibold text-slate-800">
-                Nova postagem no grupo
-              </label>
+              <div class="flex items-center justify-between">
+                <label for="group-post-content" class="block text-xs font-semibold text-slate-800">
+                  Nova postagem no grupo
+                </label>
+                <span class="text-xs text-slate-500">
+                  {{ postForm.controls.content.value.length }}/500
+                </span>
+              </div>
               <textarea
                 id="group-post-content"
                 rows="3"
@@ -273,6 +278,23 @@
                 placeholder="Compartilhe uma dúvida, resumo ou aviso com o grupo..."
                 class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-[#513cff] focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               ></textarea>
+              @if (
+                postForm.controls.content.invalid &&
+                (postForm.controls.content.touched || postForm.controls.content.dirty)
+              ) {
+                @if (
+                  postForm.controls.content.hasError('required') ||
+                  postForm.controls.content.hasError('blank')
+                ) {
+                  <p class="text-xs text-red-600" role="alert">
+                    Escreva o texto da postagem.
+                  </p>
+                } @else if (postForm.controls.content.hasError('maxlength')) {
+                  <p class="text-xs text-red-600" role="alert">
+                    A postagem deve ter no máximo 500 caracteres.
+                  </p>
+                }
+              }
 
               <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
                 <label for="group-post-image" class="sr-only">URL da imagem (opcional)</label>
@@ -291,6 +313,15 @@
                   {{ isCreatingPost() ? 'Publicando...' : 'Publicar' }}
                 </button>
               </div>
+              @if (
+                postForm.controls.imageUrl.invalid &&
+                (postForm.controls.imageUrl.touched || postForm.controls.imageUrl.dirty) &&
+                postForm.controls.imageUrl.hasError('maxlength')
+              ) {
+                <p class="text-xs text-red-600" role="alert">
+                  A URL da imagem deve ter no máximo 500 caracteres.
+                </p>
+              }
             </form>
           }
 

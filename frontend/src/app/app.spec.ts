@@ -27,7 +27,7 @@ describe('App', () => {
       el.getAttribute('href')
     );
 
-    expect(links).toEqual(['/', '/study-groups', '/notifications', '/user-profile']);
+    expect(links).toEqual(['/', '/students', '/study-groups', '/notifications', '/user-profile']);
   });
 
   it('should render and dismiss global error alert', () => {

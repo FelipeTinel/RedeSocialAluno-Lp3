@@ -52,6 +52,12 @@ public class Post {
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PostLike> likes = new ArrayList<>();
 
+    @Column(nullable=false)
+    private boolean hidden = false;
+
+    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true) 
+    private List<PostReport> reports = new ArrayList<>();
+    
     public Post() {
     }
 
@@ -137,6 +143,22 @@ public class Post {
 
     public void setLikes(List<PostLike> likes) {
         this.likes = likes;
+    }
+
+    public boolean isHidden() {
+        return hidden;
+    }
+
+    public void setHidden(boolean hidden) {
+        this.hidden = hidden;
+    }
+
+    public List<PostReport> getReports() {
+        return reports;
+    }
+
+    public void setReports(List<PostReport> reports) {
+        this.reports = reports;
     }
 
 }

@@ -58,6 +58,7 @@ describe('PostCard', () => {
     listComments: ReturnType<typeof vi.fn>;
     createComment: ReturnType<typeof vi.fn>;
     deleteComment: ReturnType<typeof vi.fn>;
+    report: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
@@ -86,6 +87,7 @@ describe('PostCard', () => {
         })
       ),
       deleteComment: vi.fn().mockReturnValue(of(void 0)),
+      report: vi.fn().mockReturnValue(of({ postId: 10, reportsCount: 1, hidden: false })),
     };
 
     await TestBed.configureTestingModule({
@@ -155,12 +157,18 @@ describe('PostCard', () => {
     fixture.componentRef.setInput('post', samplePost);
     await fixture.whenStable();
 
-    fixture.componentInstance.toggleComments();
+    const element = fixture.nativeElement as HTMLElement;
+    const commentsButton = element.querySelector(
+      'button[aria-label="Ver comentários"]'
+    ) as HTMLButtonElement;
+    expect(commentsButton.textContent).toContain('Ver comentários');
+    commentsButton.click();
     await fixture.whenStable();
+    fixture.detectChanges();
 
     expect(postServiceMock.listComments).toHaveBeenCalledWith(10);
-    const element = fixture.nativeElement as HTMLElement;
     expect(element.textContent).toContain('Tenho sim, já subo no grupo!');
+    expect(element.querySelector('button[aria-label="Ocultar comentários"]')).not.toBeNull();
   });
 
   it('deve emitir postDeleted após confirmar a exclusão', async () => {
@@ -177,6 +185,29 @@ describe('PostCard', () => {
     await fixture.whenStable();
 
     expect(postServiceMock.delete).toHaveBeenCalledWith(10);
+    expect(deletedSpy).toHaveBeenCalledWith(10);
+  });
+
+  it('deve denunciar postagem de outro autor e emitir postDeleted quando ocultada', async () => {
+    currentStudentSignal.set(otherStudent);
+    postServiceMock.report.mockReturnValueOnce(
+      of({ postId: 10, reportsCount: 3, hidden: true })
+    );
+
+    const fixture = TestBed.createComponent(PostCard);
+    fixture.componentRef.setInput('post', samplePost);
+    const deletedSpy = vi.fn();
+    fixture.componentInstance.postDeleted.subscribe(deletedSpy);
+    await fixture.whenStable();
+
+    fixture.componentInstance.startReport();
+    fixture.componentInstance.reportForm.setValue({ reason: 'Conteúdo impróprio no feed' });
+    fixture.componentInstance.submitReport();
+    await fixture.whenStable();
+
+    expect(postServiceMock.report).toHaveBeenCalledWith(10, {
+      reason: 'Conteúdo impróprio no feed',
+    });
     expect(deletedSpy).toHaveBeenCalledWith(10);
   });
 });

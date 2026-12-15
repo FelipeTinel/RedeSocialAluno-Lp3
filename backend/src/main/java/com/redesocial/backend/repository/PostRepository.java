@@ -12,24 +12,27 @@ import com.redesocial.backend.model.Post;
 @Repository 
 public interface PostRepository extends JpaRepository<Post, Long> {
 
-    Page<Post> findAllByOrderByCreatedAtDesc(Pageable pageable);
-    Page<Post> findByAuthorIdOrderByCreatedAtDesc(Long authorId, Pageable pageable);
-    Page<Post> findByStudyGroupIdOrderByCreatedAtDesc(Long studyGroupId, Pageable pageable);
+    Page<Post> findByHiddenFalseOrderByCreatedAtDesc(Pageable pageable);
+    Page<Post> findByAuthorIdAndHiddenFalseOrderByCreatedAtDesc(Long authorId, Pageable pageable);
+    Page<Post> findByStudyGroupIdAndHiddenFalseOrderByCreatedAtDesc(Long studyGroupId, Pageable pageable);
 
     @Query("""
         SELECT p FROM Post p
-        WHERE p.author.id = :studentId
-           OR p.author.id IN (
-               SELECT f.followedId FROM Follow f WHERE f.followerId = :studentId
-           )
-           OR (
-               p.studyGroup IS NOT NULL
-               AND EXISTS (
-                   SELECT 1 FROM StudyGroup sg
-                   JOIN sg.members m
-                   WHERE sg.id = p.studyGroup.id AND m.id = :studentId
-               )
-           )
+        WHERE p.hidden = false
+          AND (
+              p.author.id = :studentId
+              OR p.author.id IN (
+                  SELECT f.followed.id FROM Follow f WHERE f.follower.id = :studentId
+              )
+              OR (
+                  p.studyGroup IS NOT NULL
+                  AND EXISTS (
+                      SELECT 1 FROM StudyGroup sg
+                      JOIN sg.members m
+                      WHERE sg.id = p.studyGroup.id AND m.id = :studentId
+                  )
+              )
+          )
         ORDER BY p.createdAt DESC
     """)
     Page<Post> findFeedForStudent(@Param("studentId") Long studentId, Pageable pageable);

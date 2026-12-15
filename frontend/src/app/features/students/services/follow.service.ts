@@ -9,10 +9,10 @@ export class FollowService {
   private readonly apiUrl = `${environment.apiUrl}/students`;
 
   follow(studentId: number): Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/${studentId}/follow`, {});
+    return this.http.post<void>(`${this.apiUrl}/${studentId}/followers`, {});
   }
 
   unfollow(studentId: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${studentId}/follow`);
+    return this.http.delete<void>(`${this.apiUrl}/${studentId}/followers`);
   }
 }

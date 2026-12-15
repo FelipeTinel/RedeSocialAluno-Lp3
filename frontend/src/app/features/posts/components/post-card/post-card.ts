@@ -55,10 +55,20 @@ export class PostCard {
   readonly showDeleteDialog = signal(false);
   readonly isDeleting = signal(false);
   readonly showComments = signal(false);
+  readonly isReporting = signal(false);
+  readonly isSubmittingReport = signal(false);
+  readonly hasReported = signal(false);
 
   readonly editForm = this.fb.nonNullable.group({
     content: ['', [Validators.required, nonBlankValidator, Validators.maxLength(500)]],
     imageUrl: ['', [Validators.maxLength(500)]],
+  });
+
+  readonly reportForm = this.fb.nonNullable.group({
+    reason: [
+      '',
+      [Validators.required, nonBlankValidator, Validators.minLength(5), Validators.maxLength(300)],
+    ],
   });
 
   dismissFeedback(): void {
@@ -194,6 +204,60 @@ export class PostCard {
 
   toggleComments(): void {
     this.showComments.update((open) => !open);
+  }
+
+  startReport(): void {
+    if (!this.isAuthenticated() || this.isAuthor() || this.hasReported()) {
+      return;
+    }
+
+    this.dismissFeedback();
+    this.reportForm.reset({ reason: '' });
+    this.isReporting.set(true);
+  }
+
+  cancelReport(): void {
+    if (this.isSubmittingReport()) {
+      return;
+    }
+
+    this.isReporting.set(false);
+    this.reportForm.reset({ reason: '' });
+  }
+
+  submitReport(): void {
+    if (this.reportForm.invalid || this.isSubmittingReport()) {
+      this.reportForm.markAllAsTouched();
+      return;
+    }
+
+    this.dismissFeedback();
+    this.isSubmittingReport.set(true);
+
+    const postId = this.currentPost().id;
+    const reason = this.reportForm.getRawValue().reason.trim();
+
+    this.postService
+      .report(postId, { reason })
+      .pipe(finalize(() => this.isSubmittingReport.set(false)))
+      .subscribe({
+        next: (response) => {
+          this.isReporting.set(false);
+          this.hasReported.set(true);
+          this.reportForm.reset({ reason: '' });
+
+          if (response.hidden) {
+            this.postDeleted.emit(postId);
+          } else {
+            this.successMessage.set('Denúncia registrada com sucesso.');
+          }
+        },
+        error: (err) => {
+          this.errorMessage.set(
+            extractApiErrorMessage(err, 'Não foi possível registrar a denúncia.')
+          );
+        },
+      });
   }
 
   onCommentsCountChange(count: number): void {
