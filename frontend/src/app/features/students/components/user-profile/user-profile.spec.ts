@@ -1,3 +1,4 @@
+import { provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UserProfile } from './user-profile';
 
@@ -8,17 +9,18 @@ describe('UserProfile', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [UserProfile],
+      providers: [provideHttpClient()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(UserProfile);
     fixture.componentRef.setInput('profile', {
       id: 1,
-      registration: '202400123',
       name: 'Alex Santos',
       email: 'alex@example.com',
       course: 'Computer Science',
       semester: 4,
       avatarUrl: null,
+      bannerColor: '#0ea5e9',
       bio: 'Interested in web development.',
       followersCount: 128,
       followingCount: 84,
@@ -42,5 +44,6 @@ describe('UserProfile', () => {
     );
     expect(element.querySelector('.profile-stats')?.textContent).toContain('128');
     expect(element.querySelector('.profile-stats')?.textContent).toContain('84');
+    expect(element.textContent).not.toContain('Matrícula');
   });
 });

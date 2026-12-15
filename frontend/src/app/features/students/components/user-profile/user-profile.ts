@@ -9,21 +9,6 @@ import { FollowService } from '../../services/follow.service';
 import { StudentService } from '../../services/student.service';
 import { UserInteraction } from '../user-interaction/user-interaction';
 
-  const MOCK: StudentProfileResponseDTO = {
-  id: 1,
-  registration: '202400123',
-  name: 'Alex Santos',
-  email: 'alex@example.com',
-  course: 'Sistemas de Informação',
-  semester: 4,
-  avatarUrl: null,
-  bio: 'Interessado em desenvolvimento web e projetos colaborativos.',
-  followersCount: 128,
-  followingCount: 84,
-  isFollowing: false,
-  isMe: true,
-  };
-
 @Component({
   selector: 'app-user-profile',
   imports: [UserInteraction],
@@ -41,8 +26,8 @@ export class UserProfile {
   protected readonly error = signal<string | null>(null);
   protected readonly pending = signal(false);
 
-
   editProfile = output<void>();
+  dismissError = output<void>();
 
   constructor() {
     this.route.paramMap
@@ -60,7 +45,7 @@ export class UserProfile {
           return request$.pipe(
             catchError((err: HttpErrorResponse) => {
               this.error.set(this.messageFor(err.status));
-              return of(MOCK);
+              return of(undefined);
             }),
           );
         }),
@@ -81,6 +66,10 @@ export class UserProfile {
   protected onEditClick(): void {
     this.editProfile.emit();
     void this.router.navigate(['/edit-profile']);
+  }
+
+  protected onDismissError(): void {
+    this.dismissError.emit();
   }
 
   protected goBack(): void {

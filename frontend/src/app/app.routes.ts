@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './features/auth/guards/auth.guard';
 import { HomePage } from './features/feed/components/home-page/home-page';
 import { Login } from './features/auth/components/login/login';
 import { Register } from './features/auth/components/register/register';
@@ -20,5 +21,8 @@ export const routes: Routes = [
   { path: 'user-profile', component: UserProfile },
   { path: 'students/:id', component: UserProfile },   
   { path: 'edit-profile', component: EditProfile },
-  { path: 'notifications', component: NotificationList },
+  //{ path: 'user-profile', component: UserProfile, canActivate: [authGuard] },
+  //{ path: 'edit-profile', component: EditProfile, canActivate: [authGuard] },
+  { path: 'notifications', component: NotificationList, canActivate: [authGuard] },
+  { path: '**', redirectTo: '' },
 ];

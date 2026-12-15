@@ -125,7 +125,6 @@ public class AuthService {
     private StudentSummaryDTO toSummary(Student student) {
         return new StudentSummaryDTO(
             student.getId(),
-            student.getRegistration(),
             student.getName(),
             student.getEmail(),
             student.getCourse(),
