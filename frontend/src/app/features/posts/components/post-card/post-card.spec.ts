@@ -11,7 +11,6 @@ import { PostCard } from './post-card';
 describe('PostCard', () => {
   const author: StudentSummaryDTO = {
     id: 1,
-    registration: '202610001',
     name: 'Ana Souza',
     email: 'ana.souza@uneb.br',
     course: 'Sistemas de Informação',
@@ -21,7 +20,6 @@ describe('PostCard', () => {
 
   const otherStudent: StudentSummaryDTO = {
     id: 2,
-    registration: '202610002',
     name: 'Bruno Lima',
     email: 'bruno.lima@uneb.br',
     course: 'Sistemas de Informação',

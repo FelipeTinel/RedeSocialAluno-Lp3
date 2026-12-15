@@ -123,7 +123,6 @@ public class StudyGroupMessageService {
         Student sender = message.getSender();
         StudentSummaryDTO senderSummary = new StudentSummaryDTO(
             sender.getId(),
-            sender.getRegistration(),
             sender.getName(),
             sender.getEmail(),
             sender.getCourse(),

@@ -5,6 +5,7 @@ import { filter, map, startWith } from 'rxjs';
 import type { StudentProfileResponseDTO } from './features/students/dtos/student-profile.dto';
 import { UserProfile } from './features/students/components/user-profile/user-profile';
 import { NotificationList } from './features/notification/components/notification-list/notification-list';
+import { GlobalErrorService } from './shared/services/global-error.service';
 
 @Component({
   imports: [RouterOutlet, UserProfile, NotificationList],
@@ -14,6 +15,13 @@ import { NotificationList } from './features/notification/components/notificatio
 })
 export class App {
   private readonly router = inject(Router);
+  private readonly globalErrorService = inject(GlobalErrorService);
+
+  protected readonly globalErrorMessage = this.globalErrorService.message;
+
+  protected dismissGlobalError(): void {
+    this.globalErrorService.clear();
+  }
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
@@ -35,12 +43,12 @@ export class App {
 
   protected readonly studentProfile: StudentProfileResponseDTO = {
     id: 1,
-    registration: '202400123',
     name: 'Alex Santos',
     email: 'alex@example.com',
     course: 'Computer Science',
     semester: 4,
     avatarUrl: null,
+    bannerColor: '#4f46e5',
     bio: 'Interested in web development and collaborative projects.',
     followersCount: 128,
     followingCount: 84,

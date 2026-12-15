@@ -87,7 +87,6 @@ public class StudyGroupPostService {
         Student author = post.getAuthor();
         StudentSummaryDTO authorSummary = new StudentSummaryDTO(
             author.getId(),
-            author.getRegistration(),
             author.getName(),
             author.getEmail(),
             author.getCourse(),
