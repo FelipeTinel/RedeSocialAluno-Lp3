@@ -2,6 +2,7 @@ package com.redesocial.backend.dto.student;
 
 public record StudentProfileResponseDTO(
     Long id,
+    String registration,
     String name,
     String email,
     String course,
