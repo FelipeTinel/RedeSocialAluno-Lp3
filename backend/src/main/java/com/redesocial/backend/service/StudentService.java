@@ -61,6 +61,10 @@ public class StudentService{
         student.setSemester(dto.semester());
         student.setBio(normalizeOptionalText(dto.bio()));
         student.setAvatarUrl(normalizeOptionalText(dto.avatarUrl()));
+        String normalizedBannerColor = normalizeOptionalText(dto.bannerColor());
+        if (normalizedBannerColor != null) {
+            student.setBannerColor(normalizedBannerColor);
+        }
         
         Student updated = studentRepository.save(student);
         return toProfile(updated);
