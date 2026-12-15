@@ -3,6 +3,13 @@
     class="w-full max-w-3xl overflow-hidden rounded-[2rem] bg-white p-3 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.22)] sm:p-4"
     aria-labelledby="profile-name"
   >
+    <button
+      type="button"
+      (click)="goBack()"
+      class="mb-3 ml-1 mt-1 inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:text-sm"
+    >
+      ← Voltar
+    </button>
     <div
       class="h-32 w-full rounded-[1.5rem] bg-[#160b8a] sm:h-36"
       style="background-image: radial-gradient(circle at 12% 10%, #a5f3fc 0%, transparent 45%), radial-gradient(circle at 88% 12%, #d8b4fe 0%, transparent 48%), radial-gradient(circle at 82% 62%, #e0f2fe 0%, transparent 52%), radial-gradient(circle at 22% 58%, #1e1b9b 0%, transparent 58%), radial-gradient(circle at 50% 95%, #7c6cf6 0%, transparent 60%);"
@@ -41,6 +48,7 @@
             </div>
           </div>
 
+        @if (currentProfile.isMe) {
           <button
             type="button"
             (click)="onEditClick()"
@@ -48,6 +56,14 @@
           >
             Editar perfil
           </button>
+        } @else {
+          <app-user-interaction
+            class="self-start sm:self-end"
+            [isFollowing]="currentProfile.isFollowing"
+            [targetName]="currentProfile.name"
+            (followToggle)="onFollowToggle($event)"
+          />
+        }
         </header>
 
         <p class="profile-bio mt-5 break-words rounded-xl border border-slate-100 bg-[#f4f3ff]/60 px-4 py-3 text-sm leading-relaxed text-slate-600">
@@ -84,9 +100,9 @@
           </div>
         </dl>
       } @else {
-        <p class="py-6 text-sm text-slate-500">
-          Nenhum perfil disponível no momento.
-        </p>
+      <p class="py-6 text-sm text-slate-500">
+        {{ loading() ? 'Carregando perfil...' : (error() ?? 'Nenhum perfil disponível no momento.') }}
+      </p>
       }
     </div>
   </section>

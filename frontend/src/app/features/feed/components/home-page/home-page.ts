@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 export type HomeNavSection =
   | 'posts'
@@ -9,6 +9,7 @@ export type HomeNavSection =
 
 interface MockPost {
   id: number;
+  authorId: number;
   authorName: string;
   authorHandle: string;
   courseLabel: string;
@@ -19,6 +20,7 @@ interface MockPost {
 
 @Component({
   selector: 'app-home-page',
+  imports: [RouterLink],
   templateUrl: './home-page.html',
 })
 export class HomePage {
@@ -29,22 +31,22 @@ export class HomePage {
   protected readonly mockPosts: MockPost[] = [
     {
       id: 1,
-      authorName: 'Marina Souza',
-      authorHandle: '@marina.si',
-      courseLabel: 'Sistemas de Informação • 5º sem.',
+      authorId: 1,
+      authorName: 'Ana Souza',
+      authorHandle: '@ana.si',
+      courseLabel: 'Sistemas de Informação • 4º sem.',
       timeAgo: 'há 15 min',
-      content:
-        'Alguém montando grupo de estudo para modelagem de dados e APIs REST nessa semana?',
+      content: 'Alguém montando grupo de estudo para modelagem de dados e APIs REST nessa semana?',
       likes: 18,
     },
     {
       id: 2,
-      authorName: 'Lucas Almeida',
-      authorHandle: '@lucas.eng',
-      courseLabel: 'Engenharia de Computação • 3º sem.',
+      authorId: 2,
+      authorName: 'Bruno Lima',
+      authorHandle: '@bruno.si',
+      courseLabel: 'Sistemas de Informação • 5º sem.',
       timeAgo: 'há 1 h',
-      content:
-        'Finalizando os componentes da interface no Angular e organizando as rotas do projeto.',
+      content: 'Finalizando os componentes da interface no Angular e organizando as rotas do projeto.',
       likes: 24,
     },
   ];

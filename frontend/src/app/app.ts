@@ -3,11 +3,9 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import type { StudentProfileResponseDTO } from './features/students/dtos/student-profile.dto';
-import { UserProfile } from './features/students/components/user-profile/user-profile';
-import { NotificationList } from './features/notification/components/notification-list/notification-list';
 
 @Component({
-  imports: [RouterOutlet, UserProfile, NotificationList],
+  imports: [RouterOutlet],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -45,5 +43,6 @@ export class App {
     followersCount: 128,
     followingCount: 84,
     isFollowing: false,
+    isMe: false,
   };
 }

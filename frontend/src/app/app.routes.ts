@@ -18,6 +18,7 @@ export const routes: Routes = [
   { path: 'study-groups/edit/:id', component: StudyGroupForm },
   { path: 'study-groups/:id', component: StudyGroupDetail },
   { path: 'user-profile', component: UserProfile },
+  { path: 'students/:id', component: UserProfile },   
   { path: 'edit-profile', component: EditProfile },
   { path: 'notifications', component: NotificationList },
 ];

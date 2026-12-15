@@ -1,0 +1,57 @@
+<div class="relative inline-block">
+  @if (!isFollowing()) {
+    <button
+      type="button"
+      (click)="onMainButtonClick()"
+      class="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-[#4f46e5] to-[#513cff] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_12px_24px_-8px_rgba(79,70,229,0.6)] transition hover:brightness-105 cursor-pointer sm:text-sm"
+    >
+      Seguir
+    </button>
+  } @else {
+    <button
+      type="button"
+      (click)="onMainButtonClick()"
+      class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 cursor-pointer sm:text-sm"
+    >
+      Seguindo
+    </button>
+  }
+
+  @if (showUnfollowModal()) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 px-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="unfollow-modal-title"
+    >
+      <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
+        <h2
+          id="unfollow-modal-title"
+          class="text-base font-bold text-slate-900"
+        >
+          Deixar de seguir?
+        </h2>
+        <p class="mt-1.5 text-sm leading-relaxed text-slate-600">
+          Deseja realmente parar de seguir <span class="font-semibold text-slate-900">{{ targetName() }}</span>?
+        </p>
+
+        <div class="mt-5 flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            (click)="cancelUnfollow()"
+            class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer sm:text-sm"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            (click)="confirmUnfollow()"
+            class="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-700 cursor-pointer sm:text-sm"
+          >
+            Confirmar
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
