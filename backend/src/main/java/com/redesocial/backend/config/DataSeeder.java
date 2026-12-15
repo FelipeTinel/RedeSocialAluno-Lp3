@@ -11,11 +11,13 @@ import com.redesocial.backend.model.Comment;
 import com.redesocial.backend.model.Follow;
 import com.redesocial.backend.model.Post;
 import com.redesocial.backend.model.PostLike;
+import com.redesocial.backend.model.PostReport;
 import com.redesocial.backend.model.Student;
 import com.redesocial.backend.model.StudyGroup;
 import com.redesocial.backend.repository.CommentRepository;
 import com.redesocial.backend.repository.FollowRepository;
 import com.redesocial.backend.repository.PostLikeRepository;
+import com.redesocial.backend.repository.PostReportRepository;
 import com.redesocial.backend.repository.PostRepository;
 import com.redesocial.backend.repository.StudentRepository;
 import com.redesocial.backend.repository.StudyGroupRepository;
@@ -28,6 +30,7 @@ public class DataSeeder implements CommandLineRunner {
     private final PostRepository postRepository;
     private final CommentRepository commentRepository;
     private final PostLikeRepository postLikeRepository;
+    private final PostReportRepository postReportRepository;
     private final StudyGroupRepository studyGroupRepository;
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
@@ -37,6 +40,7 @@ public class DataSeeder implements CommandLineRunner {
         PostRepository postRepository,
         CommentRepository commentRepository,
         PostLikeRepository postLikeRepository,
+        PostReportRepository postReportRepository,
         StudyGroupRepository studyGroupRepository
     ) {
         this.studentRepository = studentRepository;
@@ -44,6 +48,7 @@ public class DataSeeder implements CommandLineRunner {
         this.postRepository = postRepository;
         this.commentRepository = commentRepository;
         this.postLikeRepository = postLikeRepository;
+        this.postReportRepository = postReportRepository;
         this.studyGroupRepository = studyGroupRepository;
     }
 
@@ -149,6 +154,12 @@ public class DataSeeder implements CommandLineRunner {
         );
         followRepository.saveAll(follows);
         studentRepository.saveAll(List.of(ana, bruno, carla, diego, elena));
+
+        // 2 denúncias iniciais no post4 (de Diego): basta 1 denúncia ao vivo (ex.: por Ana) para atingir 3 e ocultar
+        postReportRepository.saveAll(List.of(
+            createReport(post4, bruno, "Conteúdo repetido no feed da turma."),
+            createReport(post4, carla, "Fora do assunto principal da disciplina.")
+        ));
     }
 
     private Student createStudent(
@@ -217,5 +228,13 @@ public class DataSeeder implements CommandLineRunner {
         follower.setFollowingCount(follower.getFollowingCount() + 1);
         followed.setFollowersCount(followed.getFollowersCount() + 1);
         return new Follow(follower, followed);
+    }
+
+    private PostReport createReport(Post post, Student reporter, String reason) {
+        PostReport report = new PostReport();
+        report.setPost(post);
+        report.setReporter(reporter);
+        report.setReason(reason);
+        return report;
     }
 }

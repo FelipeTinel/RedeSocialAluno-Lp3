@@ -7,6 +7,8 @@ import type {
   CommentRequestDTO,
   CommentResponseDTO,
   PostLikeResponseDTO,
+  PostReportRequestDTO,
+  PostReportResponseDTO,
   PostRequestDTO,
   PostResponseDTO,
 } from '../dtos/post.dto';
@@ -72,5 +74,9 @@ export class PostService {
 
   deleteComment(postId: number, commentId: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${postId}/comments/${commentId}`);
+  }
+
+  report(postId: number, payload: PostReportRequestDTO): Observable<PostReportResponseDTO> {
+    return this.http.post<PostReportResponseDTO>(`${this.apiUrl}/${postId}/reports`, payload);
   }
 }
