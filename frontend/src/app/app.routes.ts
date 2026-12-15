@@ -21,3 +21,10 @@ export const routes: Routes = [
   { path: 'edit-profile', component: EditProfile },
   { path: 'notifications', component: NotificationList },
 ];
+
+/*
+app.routs.ts
+home-page ts e html
+user profile ts e html
+student service ou auth service ts
+student controler */
