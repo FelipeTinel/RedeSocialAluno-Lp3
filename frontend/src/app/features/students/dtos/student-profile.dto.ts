@@ -6,4 +6,5 @@ export interface StudentProfileResponseDTO extends StudentSummaryDTO {
   followersCount: number;
   followingCount: number;
   isFollowing: boolean;
+  isMe: boolean;
 }

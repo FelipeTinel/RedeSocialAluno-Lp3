@@ -1,153 +1,158 @@
-<div class="min-h-screen bg-[#f4f3ff] text-slate-900">
-  <div class="flex min-h-screen w-full flex-col md:flex-row">
-    <!-- Barra lateral de navegação -->
-    <aside
-      class="flex w-full shrink-0 flex-col justify-between border-b border-slate-200/80 bg-white px-4 py-4 md:sticky md:top-0 md:h-screen md:w-64 md:border-b-0 md:border-r md:px-5 md:py-6"
-      aria-label="Navegação principal"
-    >
-      <div class="space-y-6">
-        <div class="flex items-center justify-between px-2">
+<main class="min-h-screen px-4 py-6 sm:px-6 lg:px-8">
+  <section class="mx-auto max-w-2xl space-y-5">
+    <header class="rounded-[1.75rem] bg-white p-4 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.14)] sm:p-5">
+      <h1 class="text-lg font-extrabold tracking-tight text-slate-900">
+        Feed de postagens
+      </h1>
+      <p class="mt-0.5 text-xs text-slate-500">
+        Acompanhe novidades e publicações da turma.
+      </p>
+    </header>
+
+    @if (isAuthenticated()) {
+      <section
+        class="rounded-[1.75rem] bg-white p-4 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.14)] sm:p-5"
+        aria-label="Criar nova postagem"
+      >
+        <form [formGroup]="createForm" (ngSubmit)="createPost()" novalidate class="space-y-3">
           <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-[#4f46e5]">
-              Rede do Aluno
-            </span>
-            <h1 class="text-lg font-extrabold tracking-tight text-slate-900">
-              Início
-            </h1>
-          </div>
-        </div>
-
-        <nav class="grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:flex md:flex-col md:gap-1.5">
-          <button
-            type="button"
-            (click)="selectSection('posts')"
-            class="flex items-center justify-center rounded-xl px-3 py-2 text-center text-xs font-semibold transition cursor-pointer sm:text-sm md:justify-between md:px-3.5 md:py-2.5 md:text-left"
-            [class]="
-              activeSection() === 'posts'
-                ? 'bg-[#4f46e5]/10 text-[#4f46e5]'
-                : 'text-slate-700 hover:bg-slate-100'
-            "
-          >
-            <span>Postagens</span>
-          </button>
-
-          <button
-            type="button"
-            (click)="selectSection('search-user')"
-            class="flex items-center justify-center rounded-xl px-3 py-2 text-center text-xs font-semibold transition cursor-pointer sm:text-sm md:justify-between md:px-3.5 md:py-2.5 md:text-left"
-            [class]="
-              activeSection() === 'search-user'
-                ? 'bg-[#4f46e5]/10 text-[#4f46e5]'
-                : 'text-slate-700 hover:bg-slate-100'
-            "
-          >
-            <span>Procurar usuário</span>
-          </button>
-
-          <button
-            type="button"
-            (click)="selectSection('direct')"
-            class="flex items-center justify-center rounded-xl px-3 py-2 text-center text-xs font-semibold transition cursor-pointer sm:text-sm md:justify-between md:px-3.5 md:py-2.5 md:text-left"
-            [class]="
-              activeSection() === 'direct'
-                ? 'bg-[#4f46e5]/10 text-[#4f46e5]'
-                : 'text-slate-700 hover:bg-slate-100'
-            "
-          >
-            <span>Direct</span>
-          </button>
-
-          <button
-            type="button"
-            (click)="selectSection('notifications')"
-            class="flex items-center justify-center rounded-xl px-3 py-2 text-center text-xs font-semibold transition cursor-pointer sm:text-sm md:justify-between md:px-3.5 md:py-2.5 md:text-left"
-            [class]="
-              activeSection() === 'notifications'
-                ? 'bg-[#4f46e5]/10 text-[#4f46e5]'
-                : 'text-slate-700 hover:bg-slate-100'
-            "
-          >
-            <span>Notificações</span>
-          </button>
-
-          <button
-            type="button"
-            (click)="goToProfile()"
-            class="col-span-2 flex items-center justify-center rounded-xl px-3 py-2 text-center text-xs font-semibold text-slate-700 transition hover:bg-slate-100 cursor-pointer sm:col-span-1 sm:text-sm md:justify-between md:px-3.5 md:py-2.5 md:text-left"
-          >
-            <span>Perfil</span>
-          </button>
-        </nav>
-      </div>
-
-      <!-- Ações de Login / Cadastro -->
-      <div class="mt-4 grid grid-cols-2 gap-2 border-t border-slate-200/80 pt-4 md:mt-0 md:flex md:flex-col">
-        <button
-          type="button"
-          (click)="goToLogin()"
-          class="w-full rounded-xl bg-gradient-to-r from-[#4f46e5] to-[#513cff] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_12px_24px_-8px_rgba(79,70,229,0.6)] transition hover:brightness-105 cursor-pointer sm:text-sm"
-        >
-          Login
-        </button>
-        <button
-          type="button"
-          (click)="goToRegister()"
-          class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer sm:text-sm"
-        >
-          Cadastro
-        </button>
-      </div>
-    </aside>
-
-    <!-- Área central de postagens -->
-    <main class="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
-      <div class="mx-auto max-w-2xl space-y-5">
-        <header class="rounded-[1.75rem] bg-white p-4 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.14)] sm:p-5">
-          <h2 class="text-lg font-extrabold tracking-tight text-slate-900">
-            Feed de postagens
-          </h2>
-          <p class="mt-0.5 text-xs text-slate-500">
-            Acompanhe novidades e publicações da turma.
-          </p>
-        </header>
-
-        @for (post of mockPosts; track post.id) {
-          <article
-            class="rounded-[1.75rem] bg-white p-5 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.14)] sm:p-6"
-          >
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex min-w-0 items-center gap-3">
-                <div
-                  class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#4f46e5] to-[#513cff] text-sm font-extrabold text-white"
-                  aria-hidden="true"
-                >
-                  {{ post.authorName.slice(0, 1).toUpperCase() }}
-                </div>
-                <div class="min-w-0">
-                  <p class="truncate text-sm font-bold text-slate-900">
-                    {{ post.authorName }}
-                  </p>
-                  <p class="truncate text-xs text-slate-500">
-                    {{ post.authorHandle }} • {{ post.courseLabel }}
-                  </p>
-                </div>
-              </div>
-              <span class="shrink-0 text-xs font-medium text-slate-400">
-                {{ post.timeAgo }}
+            <div class="flex items-center justify-between">
+              <label
+                for="new-post-textarea"
+                class="block text-xs font-bold uppercase tracking-wider text-[#4f46e5]"
+              >
+                Nova postagem
+              </label>
+              <span class="text-xs text-slate-400">
+                {{ createForm.controls.content.value.length }}/500
               </span>
             </div>
+            <textarea
+              id="new-post-textarea"
+              rows="3"
+              formControlName="content"
+              placeholder="Compartilhe algo com a turma..."
+              class="mt-2 w-full rounded-xl border border-slate-200 bg-[#f4f3ff]/50 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#4f46e5] focus:bg-white"
+            ></textarea>
+            @if (
+              createForm.controls.content.invalid &&
+              (createForm.controls.content.touched || createForm.controls.content.dirty)
+            ) {
+              @if (
+                createForm.controls.content.hasError('required') ||
+                createForm.controls.content.hasError('blank')
+              ) {
+                <p class="mt-1 text-xs text-red-600" role="alert">
+                  Escreva o texto da postagem.
+                </p>
+              } @else if (createForm.controls.content.hasError('maxlength')) {
+                <p class="mt-1 text-xs text-red-600" role="alert">
+                  A postagem deve ter no máximo 500 caracteres.
+                </p>
+              }
+            }
+          </div>
 
-            <p class="mt-4 rounded-xl border border-slate-100 bg-[#f4f3ff]/60 px-4 py-3 text-sm leading-relaxed text-slate-700">
-              {{ post.content }}
-            </p>
+          <div>
+            <label
+              for="new-post-image-url"
+              class="block text-xs font-semibold text-slate-700"
+            >
+              URL da imagem (opcional)
+            </label>
+            <input
+              id="new-post-image-url"
+              type="url"
+              formControlName="imageUrl"
+              placeholder="Cole a URL de uma imagem (https://...)"
+              class="mt-1 w-full rounded-xl border border-slate-200 bg-[#f4f3ff]/50 px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-[#4f46e5] focus:bg-white"
+            />
+            @if (
+              createForm.controls.imageUrl.invalid &&
+              (createForm.controls.imageUrl.touched || createForm.controls.imageUrl.dirty)
+            ) {
+              @if (createForm.controls.imageUrl.hasError('pattern')) {
+                <p class="mt-1 text-xs text-red-600" role="alert">
+                  Informe uma URL válida iniciando com http:// ou https://.
+                </p>
+              } @else if (createForm.controls.imageUrl.hasError('maxlength')) {
+                <p class="mt-1 text-xs text-red-600" role="alert">
+                  A URL da imagem deve ter no máximo 500 caracteres.
+                </p>
+              }
+            }
+          </div>
 
-            <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-slate-500">
-              <span>{{ post.likes }} curtidas</span>
-              <span>Em breve</span>
-            </div>
-          </article>
+          <div class="flex justify-end">
+            <button
+              type="submit"
+              [disabled]="createForm.invalid || isCreating()"
+              class="rounded-xl bg-gradient-to-r from-[#4f46e5] to-[#513cff] px-4 py-2 text-xs font-semibold text-white shadow-[0_12px_24px_-8px_rgba(79,70,229,0.6)] transition hover:brightness-105 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
+            >
+              {{ isCreating() ? 'Publicando...' : 'Publicar' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    } @else {
+      <p class="rounded-xl border border-indigo-100 bg-white px-4 py-3 text-sm text-slate-600">
+        <a routerLink="/login" class="font-semibold text-indigo-700 hover:underline">
+          Entre na sua conta
+        </a>
+        para publicar e comentar.
+      </p>
+    }
+
+    @if (successMessage()) {
+      <div
+        class="flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
+        role="status"
+      >
+        <span>{{ successMessage() }}</span>
+        <button
+          type="button"
+          class="shrink-0 font-semibold underline"
+          (click)="successMessage.set(null)"
+        >
+          Fechar
+        </button>
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <div
+        class="flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        role="alert"
+      >
+        <span>{{ errorMessage() }}</span>
+        <button
+          type="button"
+          class="shrink-0 font-semibold underline"
+          (click)="loadPosts()"
+        >
+          Tentar novamente
+        </button>
+      </div>
+    }
+
+    @if (isLoading()) {
+      <p class="rounded-xl bg-white px-4 py-6 text-center text-sm text-slate-500" role="status">
+        Carregando postagens...
+      </p>
+    } @else if (posts().length === 0 && !errorMessage()) {
+      <p class="rounded-xl bg-white px-4 py-6 text-center text-sm text-slate-500">
+        Ainda não há postagens. Seja a primeira pessoa a publicar!
+      </p>
+    } @else {
+      <div class="space-y-8">
+        @for (post of posts(); track post.id) {
+          <app-post-card
+            [post]="post"
+            (postUpdated)="onPostUpdated($event)"
+            (postDeleted)="onPostDeleted($event)"
+          />
         }
       </div>
-    </main>
-  </div>
-</div>
+    }
+  </section>
+</main>

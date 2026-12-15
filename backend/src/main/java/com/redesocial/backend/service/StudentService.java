@@ -38,11 +38,6 @@ public class StudentService{
         return students.map(student -> toSummary(student));
     }
 
-    @Transactional(readOnly=true)
-    public StudentProfileResponseDTO findById(Long id){
-        return toProfile(findStudentOrThrow(id));
-    }
-
     @Transactional
     public StudentProfileResponseDTO update(Long id, Long currentStudentId, StudentUpdateRequestDTO dto){
         if (!id.equals(currentStudentId)) throw new ForbiddenActionException("Você só pode editar o próprio perfil");
@@ -66,6 +61,10 @@ public class StudentService{
         student.setSemester(dto.semester());
         student.setBio(normalizeOptionalText(dto.bio()));
         student.setAvatarUrl(normalizeOptionalText(dto.avatarUrl()));
+        String normalizedBannerColor = normalizeOptionalText(dto.bannerColor());
+        if (normalizedBannerColor != null) {
+            student.setBannerColor(normalizedBannerColor);
+        }
         
         Student updated = studentRepository.save(student);
         return toProfile(updated);
@@ -106,16 +105,18 @@ public class StudentService{
     private StudentProfileResponseDTO toProfile(Student student){
         return new StudentProfileResponseDTO(
             student.getId(),
+            student.getRegistration(),
             student.getName(),
             student.getEmail(),
             student.getCourse(),
             student.getSemester(),
-            student.getBio(),
             student.getAvatarUrl(),
+            student.getBio(),
             student.getBannerColor(),
             student.getFollowersCount(),
             student.getFollowingCount(),
-            false
+            false,
+            true
         );
     }
 }

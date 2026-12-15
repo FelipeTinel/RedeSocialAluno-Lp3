@@ -1,3 +1,4 @@
+import { provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EditProfile, type EditProfilePayload } from './edit-profile';
 import type { StudentProfileResponseDTO } from '../../dtos/student-profile.dto';
@@ -23,6 +24,7 @@ describe('EditProfile', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [EditProfile],
+      providers: [provideHttpClient()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EditProfile);
