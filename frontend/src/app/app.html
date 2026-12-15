@@ -1,1 +1,19 @@
+@if (globalErrorMessage()) {
+  <div
+    class="fixed right-4 top-4 z-50 flex max-w-md items-start justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 shadow-lg"
+    role="alert"
+    aria-live="assertive"
+  >
+    <span>{{ globalErrorMessage() }}</span>
+    <button
+      type="button"
+      class="shrink-0 rounded p-0.5 text-red-500 transition hover:bg-red-100 cursor-pointer"
+      aria-label="Fechar mensagem de erro"
+      (click)="dismissGlobalError()"
+    >
+      ✕
+    </button>
+  </div>
+}
+
 <router-outlet />

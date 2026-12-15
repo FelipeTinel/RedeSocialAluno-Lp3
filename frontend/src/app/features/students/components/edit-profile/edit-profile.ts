@@ -1,43 +1,54 @@
-import { Component, effect, input, output, signal, inject } from '@angular/core';
-import type { StudentProfileResponseDTO } from '../../dtos/student-profile.dto';
+import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { nonBlankValidator } from '../../../../shared/utils/form-validators.util';
+import type { StudentProfileResponseDTO } from '../../dtos/student-profile.dto';
 
 export interface EditProfilePayload {
   id?: number;
   avatarUrl: string;
   bannerColor: string;
   bio: string;
-  registration: string;
   course: string;
   semester: number;
 }
 
+const DEFAULT_BANNER_COLOR = '#4f46e5';
+const HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+const OPTIONAL_HTTP_URL_PATTERN = /^(\s*|https?:\/\/.+)$/i;
+
 @Component({
   selector: 'app-edit-profile',
+  imports: [ReactiveFormsModule],
   templateUrl: './edit-profile.html',
 })
 export class EditProfile {
+  private readonly fb = inject(FormBuilder);
+  private readonly router = inject(Router);
+
   profile = input<StudentProfileResponseDTO | undefined>(undefined);
+  errorMessage = input<string | null>(null);
 
   saveProfile = output<EditProfilePayload>();
   cancelEdit = output<void>();
   deleteProfile = output<number | undefined>();
-
-  private readonly router = inject(Router);
+  dismissError = output<void>();
   editProfile = output<void>();
 
-  protected onBackClick(): void {
-    this.editProfile.emit();
-    void this.router.navigate(['/user-profile']);
-  }
-
-  protected readonly avatarUrl = signal('');
-  protected readonly bannerColor = signal('#4f46e5');
-  protected readonly bio = signal('');
-  protected readonly registration = signal('');
-  protected readonly course = signal('');
-  protected readonly semester = signal<number>(1);
   protected readonly confirmDelete = signal(false);
+  protected readonly validationError = signal<string | null>(null);
+
+  protected readonly displayError = computed(
+    () => this.validationError() || this.errorMessage()
+  );
+
+  readonly form = this.fb.nonNullable.group({
+    avatarUrl: ['', [Validators.maxLength(500), Validators.pattern(OPTIONAL_HTTP_URL_PATTERN)]],
+    bannerColor: [DEFAULT_BANNER_COLOR, [Validators.required, Validators.pattern(HEX_COLOR_PATTERN)]],
+    bio: ['', [Validators.maxLength(500)]],
+    course: ['', [Validators.required, nonBlankValidator, Validators.maxLength(120)]],
+    semester: [1, [Validators.required, Validators.min(1), Validators.max(20)]],
+  });
 
   constructor() {
     effect(() => {
@@ -46,53 +57,44 @@ export class EditProfile {
         return;
       }
 
-      this.avatarUrl.set(current.avatarUrl ?? '');
-      this.bio.set(current.bio ?? '');
-      this.registration.set(current.registration ?? '');
-      this.course.set(current.course ?? '');
-      this.semester.set(current.semester ?? 1);
+      this.form.patchValue({
+        avatarUrl: current.avatarUrl ?? '',
+        bannerColor: current.bannerColor || DEFAULT_BANNER_COLOR,
+        bio: current.bio ?? '',
+        course: current.course ?? '',
+        semester: current.semester ?? 1,
+      });
+      this.validationError.set(null);
     });
   }
 
-  protected onAvatarUrlChange(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
-    this.avatarUrl.set(value);
+  protected onBackClick(): void {
+    this.editProfile.emit();
+    void this.router.navigate(['/user-profile']);
   }
 
-  protected onBannerColorChange(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
-    this.bannerColor.set(value);
-  }
-
-  protected onBioChange(event: Event): void {
-    const value = (event.target as HTMLTextAreaElement).value;
-    this.bio.set(value);
-  }
-
-  protected onRegistrationChange(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
-    this.registration.set(value);
-  }
-
-  protected onCourseChange(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
-    this.course.set(value);
-  }
-
-  protected onSemesterChange(event: Event): void {
-    const raw = Number((event.target as HTMLInputElement).value);
-    this.semester.set(Number.isNaN(raw) || raw < 1 ? 1 : raw);
+  protected onDismissError(): void {
+    this.validationError.set(null);
+    this.dismissError.emit();
   }
 
   protected onSave(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.validationError.set('Corrija os campos destacados antes de salvar o perfil.');
+      return;
+    }
+
+    this.validationError.set(null);
+    const raw = this.form.getRawValue();
+
     this.saveProfile.emit({
       id: this.profile()?.id,
-      avatarUrl: this.avatarUrl().trim(),
-      bannerColor: this.bannerColor(),
-      bio: this.bio().trim(),
-      registration: this.registration().trim(),
-      course: this.course().trim(),
-      semester: this.semester(),
+      avatarUrl: raw.avatarUrl.trim(),
+      bannerColor: raw.bannerColor.trim() || DEFAULT_BANNER_COLOR,
+      bio: raw.bio.trim(),
+      course: raw.course.trim(),
+      semester: Number(raw.semester),
     });
   }
 

@@ -176,7 +176,6 @@ public class StudyGroupService {
     private StudentSummaryDTO toStudentSummary(Student student) {
         return new StudentSummaryDTO(
             student.getId(),
-            student.getRegistration(),
             student.getName(),
             student.getEmail(),
             student.getCourse(),
