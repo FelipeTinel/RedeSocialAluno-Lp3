@@ -183,7 +183,7 @@
           <img
             [src]="currentPost().imageUrl!"
             [alt]="'Imagem da postagem de ' + currentPost().author.name"
-            class="max-h-96 w-full object-cover"
+            class="mx-auto max-h-[32rem] w-full object-contain"
             loading="lazy"
             (error)="imageLoadFailed.set(true)"
           />
