@@ -24,6 +24,7 @@ export class PostCard {
   private readonly authService = inject(AuthService);
 
   readonly post = input.required<PostResponseDTO>();
+  readonly initiallyOpenComments = input(false);
   readonly postUpdated = output<PostResponseDTO>();
   readonly postDeleted = output<number>();
 
@@ -54,7 +55,7 @@ export class PostCard {
   readonly isSavingEdit = signal(false);
   readonly showDeleteDialog = signal(false);
   readonly isDeleting = signal(false);
-  readonly showComments = signal(false);
+  readonly showComments = linkedSignal(() => this.initiallyOpenComments());
   readonly isReporting = signal(false);
   readonly isSubmittingReport = signal(false);
   readonly hasReported = signal(false);

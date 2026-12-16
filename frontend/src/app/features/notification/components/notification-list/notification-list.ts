@@ -1,6 +1,7 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { NotificationService } from '../../services/notification.service';
 import type { NotificationResponseDTO } from '../../dtos/notification.dto';
@@ -16,6 +17,7 @@ import { getInitials } from '../../../../shared/utils/initials.util';
 export class NotificationList implements OnInit{
   private readonly notificationService = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
 
   readonly notifications = signal<NotificationResponseDTO[]>([]);
   readonly isLoading = signal(true);
@@ -58,6 +60,15 @@ export class NotificationList implements OnInit{
           );
         },
       });
+  }
+
+  openNotification(item: NotificationResponseDTO): void {
+    this.markAsRead(item);
+    if (item.postID) {
+      void this.router.navigate(['/posts', item.postID], {
+        queryParams: item.type === 'COMMENT' ? { openComments: 'true' } : undefined,
+      });
+    }
   }
 
   markAsRead(item: NotificationResponseDTO): void {
