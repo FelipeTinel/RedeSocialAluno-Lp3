@@ -305,6 +305,31 @@ O arquivo [docs/thunder-collection-rede-social-alunos.json](docs/thunder-collect
 
 ---
 
+### Notificações (`/api/notifications`)
+
+| Método | Endpoint | Descrição | Status |
+|---|---|---|---|
+| `GET` | `/api/notifications?page=0&size=20` | Lista notificações do aluno autenticado (paginado) | `200` |
+| `GET` | `/api/notifications/unread-count` | Retorna a quantidade de notificações não lidas | `200` |
+| `PATCH` | `/api/notifications/{id}/read` | Marca uma notificação como lida | `204` |
+| `PATCH` | `/api/notifications/read-all` | Marca todas as notificações como lidas | `204` |
+
+**Exemplo — `GET /api/notifications` (item de `content` — Response `200`):**
+```json
+{
+  "id": 1,
+  "type": "COMMENT",
+  "actorName": "Bruno Lima",
+  "actorAvatarURL": null,
+  "postID": 1,
+  "postPreview": "Resumo da aula de arquitetura MVC...",
+  "read": false,
+  "createdAt": "2026-12-16T10:30:00"
+}
+```
+
+---
+
 ### Formato Padrão de Erros (`GlobalExceptionHandler`)
 
 Todos os erros (`400`, `401`, `403`, `404`, `409`, `500`) retornam JSON padronizado em português, sem stack trace (`server.error.include-stacktrace=never`):
