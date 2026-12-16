@@ -57,13 +57,13 @@ public class PostService {
     public Page<PostResponseDTO> findAll(Long currentStudentId, Pageable pageable) {
         Page<Post> posts = (currentStudentId != null)
             ? postRepository.findFeedForStudent(currentStudentId, pageable)
-            : postRepository.findAllByOrderByCreatedAtDesc(pageable);
+            : postRepository.findByHiddenFalseOrderByCreatedAtDesc(pageable);
         return posts.map(post -> toResponse(post, currentStudentId));
     }
 
     @Transactional(readOnly = true)
     public Page<PostResponseDTO> findByAuthor(Long authorId, Long currentStudentId, Pageable pageable) {
-        return postRepository.findByAuthorIdOrderByCreatedAtDesc(authorId, pageable)
+        return postRepository.findByAuthorIdAndHiddenFalseOrderByCreatedAtDesc(authorId, pageable)
             .map(post -> toResponse(post, currentStudentId));
     }
 

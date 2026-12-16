@@ -75,6 +75,17 @@
           </svg>
         </button>
       </div>
+    } @else if (isAuthenticated() && !isAuthor() && !isReporting()) {
+      <button
+        type="button"
+        class="shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-amber-50 hover:text-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+        [disabled]="hasReported()"
+        [attr.aria-label]="hasReported() ? 'Postagem já denunciada' : 'Denunciar postagem'"
+        [title]="hasReported() ? 'Postagem já denunciada' : 'Denunciar postagem'"
+        (click)="startReport()"
+      >
+        {{ hasReported() ? 'Denunciada' : 'Denunciar' }}
+      </button>
     }
   </header>
 
@@ -172,13 +183,83 @@
           <img
             [src]="currentPost().imageUrl!"
             [alt]="'Imagem da postagem de ' + currentPost().author.name"
-            class="max-h-96 w-full object-cover"
+            class="mx-auto max-h-[32rem] w-full object-contain"
             loading="lazy"
             (error)="imageLoadFailed.set(true)"
           />
         </div>
       }
     </div>
+  }
+
+  <!-- Formulário de denúncia -->
+  @if (isReporting()) {
+    <form
+      class="mt-4 space-y-3 rounded-xl border border-amber-200 bg-amber-50/60 p-3.5"
+      [formGroup]="reportForm"
+      (ngSubmit)="submitReport()"
+      novalidate
+    >
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <label
+            [for]="'report-reason-' + currentPost().id"
+            class="block text-xs font-semibold text-amber-900"
+          >
+            Motivo da denúncia
+          </label>
+          <span class="text-xs text-amber-800/80">
+            {{ reportForm.controls.reason.value.length }}/300
+          </span>
+        </div>
+        <textarea
+          [id]="'report-reason-' + currentPost().id"
+          formControlName="reason"
+          rows="2"
+          placeholder="Descreva o motivo da denúncia..."
+          class="mt-1.5 w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20"
+        ></textarea>
+        @if (
+          reportForm.controls.reason.invalid &&
+          (reportForm.controls.reason.touched || reportForm.controls.reason.dirty)
+        ) {
+          @if (
+            reportForm.controls.reason.hasError('required') ||
+            reportForm.controls.reason.hasError('blank')
+          ) {
+            <p class="mt-1 text-xs text-red-600" role="alert">
+              Informe o motivo da denúncia.
+            </p>
+          } @else if (reportForm.controls.reason.hasError('minlength')) {
+            <p class="mt-1 text-xs text-red-600" role="alert">
+              O motivo deve ter pelo menos 5 caracteres.
+            </p>
+          } @else if (reportForm.controls.reason.hasError('maxlength')) {
+            <p class="mt-1 text-xs text-red-600" role="alert">
+              O motivo deve ter no máximo 300 caracteres.
+            </p>
+          }
+        }
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-2">
+        <button
+          type="button"
+          class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer disabled:opacity-50"
+          [disabled]="isSubmittingReport()"
+          (click)="cancelReport()"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="rounded-lg bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-amber-700 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+          [disabled]="reportForm.invalid || isSubmittingReport()"
+        >
+          {{ isSubmittingReport() ? 'Enviando...' : 'Enviar denúncia' }}
+        </button>
+      </div>
+    </form>
   }
 
   <!-- Ações: curtir e comentários -->

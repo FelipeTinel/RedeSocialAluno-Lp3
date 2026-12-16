@@ -46,7 +46,7 @@ public class StudyGroupPostService {
     @Transactional(readOnly = true)
     public Page<StudyGroupPostResponseDTO> listByGroup(Long groupId, Long currentStudentId, Pageable pageable) {
         findGroupOrThrow(groupId);
-        return postRepository.findByStudyGroupIdOrderByCreatedAtDesc(groupId, pageable)
+        return postRepository.findByStudyGroupIdAndHiddenFalseOrderByCreatedAtDesc(groupId, pageable)
             .map(post -> toResponse(post, currentStudentId));
     }
 
