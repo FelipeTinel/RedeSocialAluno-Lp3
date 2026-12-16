@@ -1,581 +1,1004 @@
 {
-    "clientName": "Thunder Client",
-    "collectionName": "Rede Social para Alunos (AV4 - LP3)",
-    "collectionId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-    "dateExported": "2026-12-15T20:50:00.000Z",
-    "version": "1.2",
-    "folders": [
+  "info": {
+    "_postman_id": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
+    "name": "Rede Social para Alunos (AV4 - LP3)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
         {
-            "_id": "f001-auth",
-            "name": "1. Auth",
-            "containerId": "",
-            "created": "2026-12-15T20:50:00.000Z",
-            "sortNum": 10000
+          "name": "Login (Ana Souza)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ana.souza@uneb.br\",\n  \"password\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         },
         {
-            "_id": "f002-students",
-            "name": "2. Students & Followers",
-            "containerId": "",
-            "created": "2026-12-15T20:50:00.000Z",
-            "sortNum": 20000
+          "name": "Register Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/auth/register",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registration\": \"202610099\",\n  \"name\": \"Lucas Ferreira\",\n  \"email\": \"lucas.ferreira@uneb.br\",\n  \"password\": \"123456\",\n  \"course\": \"Sistemas de Informação\",\n  \"semester\": 3,\n  \"bio\": \"Estudante de SI focado em Java e Angular.\",\n  \"avatarUrl\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
         },
         {
-            "_id": "f003-posts",
-            "name": "3. Posts, Comments, Likes & Reports",
-            "containerId": "",
-            "created": "2026-12-15T20:50:00.000Z",
-            "sortNum": 30000
+          "name": "Current Session (/auth/me)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/auth/me",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
         },
         {
-            "_id": "f004-study-groups",
-            "name": "4. Study Groups",
-            "containerId": "",
-            "created": "2026-12-15T20:50:00.000Z",
-            "sortNum": 40000
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/auth/logout",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
         }
-    ],
-    "requests": [
+      ]
+    },
+    {
+      "name": "2. Students & Followers",
+      "item": [
         {
-            "_id": "req-auth-login",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f001-auth",
-            "name": "Login (Ana Souza)",
-            "url": "http://localhost:8080/auth/login",
-            "method": "POST",
-            "sortNum": 10000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": [
+          "name": "List / Search Students",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/students?searchTerm=Sistemas&page=0&size=10",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "students"
+              ],
+              "query": [
                 {
-                    "name": "Content-Type",
-                    "value": "application/json"
-                }
-            ],
-            "body": {
-                "type": "json",
-                "raw": "{\n  \"email\": \"ana.souza@uneb.br\",\n  \"password\": \"123456\"\n}",
-                "form": []
-            }
-        },
-        {
-            "_id": "req-auth-register",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f001-auth",
-            "name": "Register Student",
-            "url": "http://localhost:8080/auth/register",
-            "method": "POST",
-            "sortNum": 20000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": [
+                  "key": "searchTerm",
+                  "value": "Sistemas"
+                },
                 {
-                    "name": "Content-Type",
-                    "value": "application/json"
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
                 }
-            ],
-            "body": {
-                "type": "json",
-                "raw": "{\n  \"registration\": \"202610099\",\n  \"name\": \"Lucas Ferreira\",\n  \"email\": \"lucas.ferreira@uneb.br\",\n  \"password\": \"123456\",\n  \"course\": \"Sistemas de Informação\",\n  \"semester\": 3,\n  \"bio\": \"Estudante de SI focado em Java e Angular.\",\n  \"avatarUrl\": null\n}",
-                "form": []
+              ]
             }
+          },
+          "response": []
         },
         {
-            "_id": "req-auth-me",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f001-auth",
-            "name": "Current Session (/auth/me)",
-            "url": "http://localhost:8080/auth/me",
+          "name": "Get My Profile",
+          "request": {
             "method": "GET",
-            "sortNum": 30000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/students/me",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "students",
+                "me"
+              ]
+            }
+          },
+          "response": []
         },
         {
-            "_id": "req-auth-logout",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f001-auth",
-            "name": "Logout",
-            "url": "http://localhost:8080/auth/logout",
-            "method": "POST",
-            "sortNum": 40000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
-        },
-        {
-            "_id": "req-students-list",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f002-students",
-            "name": "List / Search Students",
-            "url": "http://localhost:8080/api/students?searchTerm=Sistemas&page=0&size=10",
+          "name": "Get Student Profile by ID",
+          "request": {
             "method": "GET",
-            "sortNum": 10000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/students/2",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "students",
+                "2"
+              ]
+            }
+          },
+          "response": []
         },
         {
-            "_id": "req-students-me",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f002-students",
-            "name": "Get My Profile",
-            "url": "http://localhost:8080/api/students/me",
-            "method": "GET",
-            "sortNum": 20000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
-        },
-        {
-            "_id": "req-students-by-id",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f002-students",
-            "name": "Get Student Profile by ID",
-            "url": "http://localhost:8080/api/students/2",
-            "method": "GET",
-            "sortNum": 30000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
-        },
-        {
-            "_id": "req-students-update",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f002-students",
-            "name": "Update Own Profile",
-            "url": "http://localhost:8080/api/students/1",
+          "name": "Update Own Profile",
+          "request": {
             "method": "PUT",
-            "sortNum": 40000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": [
-                {
-                    "name": "Content-Type",
-                    "value": "application/json"
-                }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
             ],
+            "url": {
+              "raw": "http://localhost:8080/api/students/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "students",
+                "1"
+              ]
+            },
             "body": {
-                "type": "json",
-                "raw": "{\n  \"registration\": \"202610001\",\n  \"name\": \"Ana Souza\",\n  \"email\": \"ana.souza@uneb.br\",\n  \"course\": \"Sistemas de Informação\",\n  \"semester\": 5,\n  \"bio\": \"Apaixonada por desenvolvimento web, Spring Boot e café.\",\n  \"avatarUrl\": null,\n  \"bannerColor\": \"#4f46e5\"\n}",
-                "form": []
+              "mode": "raw",
+              "raw": "{\n  \"registration\": \"202610001\",\n  \"name\": \"Ana Souza\",\n  \"email\": \"ana.souza@uneb.br\",\n  \"course\": \"Sistemas de Informação\",\n  \"semester\": 5,\n  \"bio\": \"Apaixonada por desenvolvimento web, Spring Boot e café.\",\n  \"avatarUrl\": null,\n  \"bannerColor\": \"#4f46e5\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
+          },
+          "response": []
         },
         {
-            "_id": "req-students-delete",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f002-students",
-            "name": "Delete Own Profile",
-            "url": "http://localhost:8080/api/students/6",
+          "name": "Delete Own Profile",
+          "request": {
             "method": "DELETE",
-            "sortNum": 50000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/students/6",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "students",
+                "6"
+              ]
+            }
+          },
+          "response": []
         },
         {
-            "_id": "req-students-follow",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f002-students",
-            "name": "Follow Student",
-            "url": "http://localhost:8080/api/students/5/followers",
+          "name": "Follow Student",
+          "request": {
             "method": "POST",
-            "sortNum": 60000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/students/5/followers",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "students",
+                "5",
+                "followers"
+              ]
+            }
+          },
+          "response": []
         },
         {
-            "_id": "req-students-unfollow",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f002-students",
-            "name": "Unfollow Student",
-            "url": "http://localhost:8080/api/students/5/followers",
+          "name": "Unfollow Student",
+          "request": {
             "method": "DELETE",
-            "sortNum": 70000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
-        },
-        {
-            "_id": "req-posts-feed",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f003-posts",
-            "name": "List Feed Posts",
-            "url": "http://localhost:8080/api/posts?page=0&size=10",
-            "method": "GET",
-            "sortNum": 10000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
-        },
-        {
-            "_id": "req-posts-by-id",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f003-posts",
-            "name": "Get Post by ID",
-            "url": "http://localhost:8080/api/posts/1",
-            "method": "GET",
-            "sortNum": 20000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
-        },
-        {
-            "_id": "req-posts-create",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f003-posts",
-            "name": "Create Post",
-            "url": "http://localhost:8080/api/posts",
-            "method": "POST",
-            "sortNum": 30000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": [
-                {
-                    "name": "Content-Type",
-                    "value": "application/json"
-                }
-            ],
-            "body": {
-                "type": "json",
-                "raw": "{\n  \"content\": \"Compartilhando o resumo da aula de LP3 sobre arquitetura MVC!\",\n  \"imageUrl\": null\n}",
-                "form": []
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/students/5/followers",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "students",
+                "5",
+                "followers"
+              ]
             }
-        },
-        {
-            "_id": "req-posts-update",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f003-posts",
-            "name": "Update Own Post",
-            "url": "http://localhost:8080/api/posts/1",
-            "method": "PUT",
-            "sortNum": 40000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": [
-                {
-                    "name": "Content-Type",
-                    "value": "application/json"
-                }
-            ],
-            "body": {
-                "type": "json",
-                "raw": "{\n  \"content\": \"Resumo atualizado da aula de LP3 sobre Spring Boot e Angular!\",\n  \"imageUrl\": null\n}",
-                "form": []
-            }
-        },
-        {
-            "_id": "req-posts-delete",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f003-posts",
-            "name": "Delete Own Post",
-            "url": "http://localhost:8080/api/posts/6",
-            "method": "DELETE",
-            "sortNum": 50000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
-        },
-        {
-            "_id": "req-comments-list",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f003-posts",
-            "name": "List Post Comments",
-            "url": "http://localhost:8080/api/posts/1/comments",
-            "method": "GET",
-            "sortNum": 60000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
-        },
-        {
-            "_id": "req-comments-create",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f003-posts",
-            "name": "Create Comment",
-            "url": "http://localhost:8080/api/posts/1/comments",
-            "method": "POST",
-            "sortNum": 70000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": [
-                {
-                    "name": "Content-Type",
-                    "value": "application/json"
-                }
-            ],
-            "body": {
-                "type": "json",
-                "raw": "{\n  \"content\": \"Muito obrigado pelo resumo!\"\n}",
-                "form": []
-            }
-        },
-        {
-            "_id": "req-comments-delete",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f003-posts",
-            "name": "Delete Own Comment",
-            "url": "http://localhost:8080/api/posts/1/comments/6",
-            "method": "DELETE",
-            "sortNum": 80000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
-        },
-        {
-            "_id": "req-likes-create",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f003-posts",
-            "name": "Like Post",
-            "url": "http://localhost:8080/api/posts/3/likes",
-            "method": "POST",
-            "sortNum": 90000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
-        },
-        {
-            "_id": "req-likes-delete",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f003-posts",
-            "name": "Unlike Post",
-            "url": "http://localhost:8080/api/posts/3/likes",
-            "method": "DELETE",
-            "sortNum": 100000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
-        },
-        {
-            "_id": "req-reports-create",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f003-posts",
-            "name": "Report Post (Auto-hide at 3)",
-            "url": "http://localhost:8080/api/posts/4/reports",
-            "method": "POST",
-            "sortNum": 110000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": [
-                {
-                    "name": "Content-Type",
-                    "value": "application/json"
-                }
-            ],
-            "body": {
-                "type": "json",
-                "raw": "{\n  \"reason\": \"Conteúdo fora do tema principal da turma.\"\n}",
-                "form": []
-            }
-        },
-        {
-            "_id": "req-groups-list",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f004-study-groups",
-            "name": "List Study Groups",
-            "url": "http://localhost:8080/api/study-groups?page=0&size=10",
-            "method": "GET",
-            "sortNum": 10000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
-        },
-        {
-            "_id": "req-groups-by-id",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f004-study-groups",
-            "name": "Get Study Group by ID",
-            "url": "http://localhost:8080/api/study-groups/1",
-            "method": "GET",
-            "sortNum": 20000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
-        },
-        {
-            "_id": "req-groups-create",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f004-study-groups",
-            "name": "Create Study Group",
-            "url": "http://localhost:8080/api/study-groups",
-            "method": "POST",
-            "sortNum": 30000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": [
-                {
-                    "name": "Content-Type",
-                    "value": "application/json"
-                }
-            ],
-            "body": {
-                "type": "json",
-                "raw": "{\n  \"name\": \"Revisão Final de LP3\",\n  \"subject\": \"Linguagem de Programação III\",\n  \"description\": \"Estudos de Spring Boot, JPA, DTOs e Angular.\",\n  \"imageUrl\": null\n}",
-                "form": []
-            }
-        },
-        {
-            "_id": "req-groups-update",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f004-study-groups",
-            "name": "Update Study Group",
-            "url": "http://localhost:8080/api/study-groups/5",
-            "method": "PUT",
-            "sortNum": 40000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": [
-                {
-                    "name": "Content-Type",
-                    "value": "application/json"
-                }
-            ],
-            "body": {
-                "type": "json",
-                "raw": "{\n  \"name\": \"Boas Práticas e Requisitos (Atualizado)\",\n  \"subject\": \"Engenharia de Software\",\n  \"description\": \"Discussão sobre requisitos, arquitetura MVC e testes.\",\n  \"imageUrl\": null\n}",
-                "form": []
-            }
-        },
-        {
-            "_id": "req-groups-delete",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f004-study-groups",
-            "name": "Delete Study Group",
-            "url": "http://localhost:8080/api/study-groups/6",
-            "method": "DELETE",
-            "sortNum": 50000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
-        },
-        {
-            "_id": "req-groups-members-list",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f004-study-groups",
-            "name": "List Group Members",
-            "url": "http://localhost:8080/api/study-groups/1/members",
-            "method": "GET",
-            "sortNum": 60000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
-        },
-        {
-            "_id": "req-groups-membership",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f004-study-groups",
-            "name": "Check Group Membership",
-            "url": "http://localhost:8080/api/study-groups/1/membership",
-            "method": "GET",
-            "sortNum": 70000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
-        },
-        {
-            "_id": "req-groups-join",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f004-study-groups",
-            "name": "Join Study Group",
-            "url": "http://localhost:8080/api/study-groups/3/members",
-            "method": "POST",
-            "sortNum": 80000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
-        },
-        {
-            "_id": "req-groups-leave",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f004-study-groups",
-            "name": "Leave Study Group",
-            "url": "http://localhost:8080/api/study-groups/3/members",
-            "method": "DELETE",
-            "sortNum": 90000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
-        },
-        {
-            "_id": "req-groups-posts-list",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f004-study-groups",
-            "name": "List Group Posts",
-            "url": "http://localhost:8080/api/study-groups/1/posts?page=0&size=10",
-            "method": "GET",
-            "sortNum": 100000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
-        },
-        {
-            "_id": "req-groups-posts-create",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f004-study-groups",
-            "name": "Create Group Post",
-            "url": "http://localhost:8080/api/study-groups/1/posts",
-            "method": "POST",
-            "sortNum": 110000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": [
-                {
-                    "name": "Content-Type",
-                    "value": "application/json"
-                }
-            ],
-            "body": {
-                "type": "json",
-                "raw": "{\n  \"content\": \"Material da revisão de Spring Security já disponível!\",\n  \"imageUrl\": null\n}",
-                "form": []
-            }
-        },
-        {
-            "_id": "req-groups-messages-list",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f004-study-groups",
-            "name": "List Group Messages",
-            "url": "http://localhost:8080/api/study-groups/1/messages",
-            "method": "GET",
-            "sortNum": 120000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
-        },
-        {
-            "_id": "req-groups-messages-send",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f004-study-groups",
-            "name": "Send Group Message",
-            "url": "http://localhost:8080/api/study-groups/1/messages",
-            "method": "POST",
-            "sortNum": 130000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": [
-                {
-                    "name": "Content-Type",
-                    "value": "application/json"
-                }
-            ],
-            "body": {
-                "type": "json",
-                "raw": "{\n  \"content\": \"Pessoal, encontro confirmado às 19h!\"\n}",
-                "form": []
-            }
-        },
-        {
-            "_id": "req-groups-messages-delete",
-            "colId": "c1a2b3c4-d5e6-4f7a-8b9c-0d1e2f3a4b5c",
-            "containerId": "f004-study-groups",
-            "name": "Delete Own Group Message",
-            "url": "http://localhost:8080/api/study-groups/1/messages/1",
-            "method": "DELETE",
-            "sortNum": 140000,
-            "created": "2026-12-15T20:50:00.000Z",
-            "modified": "2026-12-15T20:50:00.000Z",
-            "headers": []
+          },
+          "response": []
         }
-    ]
+      ]
+    },
+    {
+      "name": "3. Posts, Comments, Likes & Reports",
+      "item": [
+        {
+          "name": "List Feed Posts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/posts?page=0&size=10",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Post by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/posts/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "posts",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Post",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/posts",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "posts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Compartilhando o resumo da aula de LP3 sobre arquitetura MVC!\",\n  \"imageUrl\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Own Post",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/posts/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "posts",
+                "1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Resumo atualizado da aula de LP3 sobre Spring Boot e Angular!\",\n  \"imageUrl\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Own Post",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/posts/6",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "posts",
+                "6"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Post Comments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/posts/1/comments",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "posts",
+                "1",
+                "comments"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Comment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/posts/1/comments",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "posts",
+                "1",
+                "comments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Muito obrigado pelo resumo!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Own Comment",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/posts/1/comments/6",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "posts",
+                "1",
+                "comments",
+                "6"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Like Post",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/posts/3/likes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "posts",
+                "3",
+                "likes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unlike Post",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/posts/3/likes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "posts",
+                "3",
+                "likes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Report Post (Auto-hide at 3)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/posts/4/reports",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "posts",
+                "4",
+                "reports"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Conteúdo fora do tema principal da turma.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Study Groups",
+      "item": [
+        {
+          "name": "List Study Groups",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/study-groups?page=0&size=10",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "study-groups"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Study Group by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/study-groups/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "study-groups",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Study Group",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/study-groups",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "study-groups"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Revisão Final de LP3\",\n  \"subject\": \"Linguagem de Programação III\",\n  \"description\": \"Estudos de Spring Boot, JPA, DTOs e Angular.\",\n  \"imageUrl\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Study Group",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/study-groups/5",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "study-groups",
+                "5"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Boas Práticas e Requisitos (Atualizado)\",\n  \"subject\": \"Engenharia de Software\",\n  \"description\": \"Discussão sobre requisitos, arquitetura MVC e testes.\",\n  \"imageUrl\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Study Group",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/study-groups/6",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "study-groups",
+                "6"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Group Members",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/study-groups/1/members",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "study-groups",
+                "1",
+                "members"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check Group Membership",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/study-groups/1/membership",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "study-groups",
+                "1",
+                "membership"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Join Study Group",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/study-groups/3/members",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "study-groups",
+                "3",
+                "members"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Leave Study Group",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/study-groups/3/members",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "study-groups",
+                "3",
+                "members"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Group Posts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/study-groups/1/posts?page=0&size=10",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "study-groups",
+                "1",
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Group Post",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/study-groups/1/posts",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "study-groups",
+                "1",
+                "posts"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Material da revisão de Spring Security já disponível!\",\n  \"imageUrl\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Group Messages",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/study-groups/1/messages",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "study-groups",
+                "1",
+                "messages"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send Group Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/api/study-groups/1/messages",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "study-groups",
+                "1",
+                "messages"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Pessoal, encontro confirmado às 19h!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Own Group Message",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/study-groups/1/messages/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "api",
+                "study-groups",
+                "1",
+                "messages",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
 }
