@@ -1,4 +1,4 @@
-# UNEB Connect — Rede Social para Alunos
+# V — Rede Social para Alunos
 
 Sistema web completo desenvolvido em **arquitetura MVC** com **Spring Boot** (API RESTful) e **Angular** (SPA) para a **Avaliação IV** da disciplina **Linguagem de Programação III** — Colegiado de Sistemas de Informação, Universidade do Estado da Bahia (UNEB), Campus I (Semestre 2026.2, Prof. Vagner Fonseca).
 

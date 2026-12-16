@@ -70,8 +70,10 @@ public class DataSeeder implements CommandLineRunner {
             "Focado em banco de dados e APIs REST.", defaultHash);
         Student elena = createStudent("202610005", "Elena Costa", "elena.costa@uneb.br", "Engenharia de Software", 2,
             "Iniciando no Angular e TypeScript!", defaultHash);
+        Student vagner = createStudent("202610000", "Vagner Fonseca", "vagner.fonseca@uneb.br", "Sistemas de Informação", 67,
+            "Professor de Linguagens de Programação III no curso de S.I da UNEB", defaultHash);
 
-        studentRepository.saveAll(List.of(ana, bruno, carla, diego, elena));
+        studentRepository.saveAll(List.of(ana, bruno, carla, diego, elena, vagner));
 
         StudyGroup groupLp3 = createStudyGroup(
             "Spring Boot e MVC na Prática",
@@ -111,7 +113,7 @@ public class DataSeeder implements CommandLineRunner {
             "Discussão sobre requisitos funcionais, testes e versionamento com Git.",
             null,
             ana,
-            List.of(ana, bruno, carla, diego, elena)
+            List.of(ana, bruno, carla, diego, elena, vagner)
         );
 
         studyGroupRepository.saveAll(List.of(groupLp3, groupEd, groupBd, groupFrontend, groupEs));
@@ -121,8 +123,14 @@ public class DataSeeder implements CommandLineRunner {
         Post post3 = createPost(carla, "Grupo de estudos de Estrutura de Dados nesta quinta-feira às 19h no laboratório 2.", null, groupEd);
         Post post4 = createPost(diego, "Dica rápida: sempre usem DTOs nos controllers para não expor as entidades JPA!", null, null);
         Post post5 = createPost(elena, "Primeiro componente em Angular funcionando sem erro de CORS! 🎉", null, groupFrontend);
+        Post postVagner = createPost(
+            vagner,
+            "Eu quando me pedem para retirar as faltas na matéria de LP III",
+            "/images/vagner-faltas.jpg",
+            groupEs
+        );
 
-        postRepository.saveAll(List.of(post1, post2, post3, post4, post5));
+        postRepository.saveAll(List.of(post1, post2, post3, post4, post5, postVagner));
 
         commentRepository.saveAll(List.of(
             createComment(post1, bruno, "Tenho sim, Ana! Vou subir no grupo de estudos ainda hoje."),
@@ -150,10 +158,12 @@ public class DataSeeder implements CommandLineRunner {
             createFollow(carla, elena),
             createFollow(diego, bruno),
             createFollow(elena, ana),
-            createFollow(elena, carla)
+            createFollow(elena, carla),
+            createFollow(ana, vagner),
+            createFollow(bruno, vagner)
         );
         followRepository.saveAll(follows);
-        studentRepository.saveAll(List.of(ana, bruno, carla, diego, elena));
+        studentRepository.saveAll(List.of(ana, bruno, carla, diego, elena, vagner));
 
         // 2 denúncias iniciais no post4 (de Diego): basta 1 denúncia ao vivo (ex.: por Ana) para atingir 3 e ocultar
         postReportRepository.saveAll(List.of(
