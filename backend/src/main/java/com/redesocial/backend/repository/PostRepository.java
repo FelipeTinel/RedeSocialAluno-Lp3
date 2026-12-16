@@ -19,21 +19,15 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     @Query("""
         SELECT p FROM Post p
         WHERE p.hidden = false
-          AND (
-              p.author.id = :studentId
-              OR p.author.id IN (
-                  SELECT f.followed.id FROM Follow f WHERE f.follower.id = :studentId
-              )
-              OR (
-                  p.studyGroup IS NOT NULL
-                  AND EXISTS (
-                      SELECT 1 FROM StudyGroup sg
-                      JOIN sg.members m
-                      WHERE sg.id = p.studyGroup.id AND m.id = :studentId
-                  )
-              )
-          )
-        ORDER BY p.createdAt DESC
+        ORDER BY
+            CASE
+                WHEN EXISTS (
+                    SELECT 1 FROM Follow f
+                    WHERE f.follower.id = :studentId AND f.followed.id = p.author.id
+                ) THEN 0
+                ELSE 1
+            END,
+            p.createdAt DESC
     """)
     Page<Post> findFeedForStudent(@Param("studentId") Long studentId, Pageable pageable);
 }
