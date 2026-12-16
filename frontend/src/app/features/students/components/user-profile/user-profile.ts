@@ -32,6 +32,7 @@ export class UserProfile {
   dismissError = output<void>();
 
   constructor() {
+    // carrega perfil pela rota
     this.route.paramMap
       .pipe(
         tap(() => {
@@ -60,12 +61,14 @@ export class UserProfile {
       });
   }
 
+  // mapeia erro HTTP de perfil
   private messageFor(status: number): string {
     if (status === 401) return 'Faça login para ver este perfil.';
     if (status === 404) return 'Aluno não encontrado.';
     return 'Não foi possível carregar o perfil.';
   }
 
+  // navega para edição de perfil
   protected onEditClick(): void {
     this.editProfile.emit();
     void this.router.navigate(['/edit-profile']);
@@ -80,6 +83,7 @@ export class UserProfile {
     this.feedbackMessage.set(null);
   }
 
+  // volta para página anterior
   protected goBack(): void {
     if (window.history.length > 1) {
       this.location.back();
@@ -88,6 +92,7 @@ export class UserProfile {
     }
   }
 
+  // alterna seguir ou deixar seguir
   protected onFollowToggle(wantsToFollow: boolean): void {
     const current = this.profile();
     if (!current || this.pending()) return;

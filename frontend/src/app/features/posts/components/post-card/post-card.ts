@@ -36,6 +36,7 @@ export class PostCard {
 
   readonly isAuthenticated = this.authService.isAuthenticated;
 
+  // verifica se é o autor
   readonly isAuthor = computed(() => {
     const student = this.authService.currentStudent();
     return student !== null && student.id === this.currentPost().author.id;
@@ -60,11 +61,13 @@ export class PostCard {
   readonly isSubmittingReport = signal(false);
   readonly hasReported = signal(false);
 
+  // validações da edição da postagem
   readonly editForm = this.fb.nonNullable.group({
     content: ['', [Validators.required, nonBlankValidator, Validators.maxLength(500)]],
     imageUrl: ['', [Validators.maxLength(500)]],
   });
 
+  // validações do formulário de denúncia
   readonly reportForm = this.fb.nonNullable.group({
     reason: [
       '',
@@ -77,11 +80,13 @@ export class PostCard {
     this.successMessage.set(null);
   }
 
+  // alterna curtida da postagem
   toggleLike(): void {
     if (this.isTogglingLike()) {
       return;
     }
 
+    // exige login para curtir
     if (!this.isAuthenticated()) {
       this.errorMessage.set('Faça login para curtir ou descurtir postagens.');
       return;
@@ -115,6 +120,7 @@ export class PostCard {
       });
   }
 
+  // abre edição apenas para autor
   startEdit(): void {
     if (!this.isAuthor()) {
       return;
@@ -137,6 +143,7 @@ export class PostCard {
     this.editForm.reset();
   }
 
+  // salva alterações da postagem
   submitEdit(): void {
     if (this.editForm.invalid || this.isSavingEdit()) {
       this.editForm.markAllAsTouched();
@@ -170,6 +177,7 @@ export class PostCard {
       });
   }
 
+  // abre confirmação apenas para autor
   requestDelete(): void {
     if (!this.isAuthor()) {
       return;
@@ -178,6 +186,7 @@ export class PostCard {
     this.showDeleteDialog.set(true);
   }
 
+  // exclui postagem no backend
   confirmDelete(): void {
     if (this.isDeleting()) {
       return;
@@ -207,6 +216,7 @@ export class PostCard {
     this.showComments.update((open) => !open);
   }
 
+  // permite denúncia apenas por terceiros
   startReport(): void {
     if (!this.isAuthenticated() || this.isAuthor() || this.hasReported()) {
       return;
@@ -226,6 +236,7 @@ export class PostCard {
     this.reportForm.reset({ reason: '' });
   }
 
+  // envia denúncia da postagem
   submitReport(): void {
     if (this.reportForm.invalid || this.isSubmittingReport()) {
       this.reportForm.markAllAsTouched();
@@ -247,6 +258,7 @@ export class PostCard {
           this.hasReported.set(true);
           this.reportForm.reset({ reason: '' });
 
+          // remove postagem ocultada por denúncias
           if (response.hidden) {
             this.postDeleted.emit(postId);
           } else {

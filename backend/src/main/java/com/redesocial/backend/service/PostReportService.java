@@ -18,6 +18,7 @@ import com.redesocial.backend.repository.StudentRepository;
 @Service
 public class PostReportService {
 
+    // limite de denúncias para ocultar
     private static final long HIDE_THRESHOLD = 3L;
 
     private final PostReportRepository postReportRepository;
@@ -36,17 +37,21 @@ public class PostReportService {
 
     @Transactional
     public PostReportResponseDTO report(Long postId, Long reporterId, PostReportRequestDTO dto) {
+        // valida postagem existente e visível
         Post post = postRepository.findById(postId)
             .filter(p -> !p.isHidden())
             .orElseThrow(() -> new ResourceNotFoundException("Postagem não encontrada"));
 
+        // valida denunciante ativo
         Student reporter = studentRepository.findByIdAndDeletedAtIsNull(reporterId)
             .orElseThrow(StudentNotFoundException::new);
 
+        // impede denunciar própria postagem
         if (post.getAuthor().getId().equals(reporterId)) {
             throw new ConflictException("Você não pode denunciar a própria postagem");
         }
 
+        // impede denúncia duplicada
         if (postReportRepository.existsByPostIdAndReporterId(postId, reporterId)) {
             throw new ConflictException("Você já denunciou esta postagem");
         }
@@ -58,6 +63,7 @@ public class PostReportService {
         postReportRepository.save(report);
 
         long reportsCount = postReportRepository.countByPostId(postId);
+        // oculta post ao atingir limite
         if (reportsCount >= HIDE_THRESHOLD) {
             post.setHidden(true);
             postRepository.save(post);

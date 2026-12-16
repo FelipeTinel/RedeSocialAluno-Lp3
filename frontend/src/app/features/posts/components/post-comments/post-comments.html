@@ -1,4 +1,5 @@
 <section class="mt-4 space-y-4 border-t border-slate-100 pt-4" aria-label="Comentários">
+  <!-- Mensagem de erro -->
   @if (errorMessage()) {
     <div
       class="flex items-start justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
@@ -29,6 +30,7 @@
       Nenhum comentário ainda. Seja o primeiro a comentar!
     </p>
   } @else {
+    <!-- Lista de comentários -->
     <ul class="space-y-3">
       @for (comment of comments(); track comment.id) {
         <li class="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3">
@@ -67,6 +69,7 @@
               </div>
 
               @if (isAuthor(comment)) {
+                <!-- Botão excluir comentário -->
                 <button
                   type="button"
                   class="shrink-0 rounded p-1 text-slate-400 transition hover:bg-red-50 hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-red-500"
@@ -91,6 +94,7 @@
   }
 
   @if (isAuthenticated()) {
+    <!-- Formulário de comentário -->
     <form class="space-y-1.5" [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <label [for]="'new-comment-' + postId()" class="sr-only">Escreva um comentário</label>
       <div class="flex flex-col gap-2 sm:flex-row">
@@ -101,6 +105,7 @@
           class="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
           placeholder="Escreva um comentário..."
         />
+        <!-- Botão enviar comentário -->
         <button
           type="submit"
           class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
@@ -134,6 +139,7 @@
   }
 </section>
 
+<!-- Modal de confirmação -->
 <app-confirm-dialog
   [open]="commentToDelete() !== null"
   title="Excluir comentário"

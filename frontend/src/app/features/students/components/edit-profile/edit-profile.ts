@@ -38,6 +38,7 @@ export class EditProfile implements OnInit{
   profile = input<StudentProfileResponseDTO | undefined>(undefined);
   errorMessage = input<string | null>(null);
 
+  // resolve perfil atual do aluno
   protected readonly resolvedProfile = computed<StudentProfileResponseDTO | null>(() => {
     const inputProfile = this.profile();
     if (inputProfile) {
@@ -83,6 +84,7 @@ export class EditProfile implements OnInit{
     () => this.validationError() || this.apiError() || this.errorMessage()
   );
 
+  // formulário de edição do perfil
   readonly form = this.fb.nonNullable.group({
     avatarUrl: ['', [Validators.maxLength(500), Validators.pattern(OPTIONAL_HTTP_URL_PATTERN)]],
     bannerColor: [DEFAULT_BANNER_COLOR, [Validators.required, Validators.pattern(HEX_COLOR_PATTERN)]],
@@ -95,6 +97,7 @@ export class EditProfile implements OnInit{
   });
 
   constructor() {
+    // preenche formulário ao carregar perfil
     effect(() => {
       const current = this.resolvedProfile();
       if (!current) {
@@ -116,6 +119,7 @@ export class EditProfile implements OnInit{
   }
 
   public ngOnInit(): void {
+    // busca perfil do aluno logado
     if (!this.profile()) {
       this.isLoading.set(true);
       this.apiError.set(null);
@@ -144,7 +148,9 @@ export class EditProfile implements OnInit{
     this.dismissError.emit();
   }
 
+  // valida e salva alterações
   protected onSave(): void {
+    // valida campos obrigatórios
     if (this.form.invalid || this.isSubmitting()) {
       this.form.markAllAsTouched();
       this.validationError.set('Corrija os campos destacados antes de salvar o perfil.');
@@ -202,6 +208,7 @@ export class EditProfile implements OnInit{
     void this.router.navigate(['/user-profile']);
   }
 
+  // solicita confirmação de exclusão
   protected requestDelete(): void {
     this.confirmDelete.set(true);
   }
@@ -210,6 +217,7 @@ export class EditProfile implements OnInit{
     this.confirmDelete.set(false);
   }
 
+  // exclui conta e encerra sessão
   protected confirmDeleteProfile(): void {
     const id = this.resolvedProfile()?.id;
     if (!id || this.isDeleting()) {

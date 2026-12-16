@@ -33,6 +33,7 @@ public class StudyGroupMessageController {
         this.messageService = messageService;
     }
 
+    // lista mensagens do grupo
     @GetMapping
     public ResponseEntity<List<StudyGroupMessageResponseDTO>> list(
         @PathVariable @Positive Long groupId,
@@ -41,6 +42,7 @@ public class StudyGroupMessageController {
         return ResponseEntity.ok(messageService.listByGroup(groupId, user.getId()));
     }
 
+    // envia mensagem no grupo
     @PostMapping
     public ResponseEntity<StudyGroupMessageResponseDTO> send(
         @PathVariable @Positive Long groupId,
@@ -51,6 +53,7 @@ public class StudyGroupMessageController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
+    // exclui mensagem do grupo
     @DeleteMapping("/{messageId}")
     public ResponseEntity<Void> delete(
         @PathVariable @Positive Long groupId,

@@ -33,11 +33,13 @@ public class CommentController {
         this.commentService = commentService;
     }
 
+    // lista comentários da postagem
     @GetMapping
     public ResponseEntity<List<CommentResponseDTO>> list(@PathVariable @Positive Long postId) {
         return ResponseEntity.ok(commentService.listByPost(postId));
     }
 
+    // cria novo comentário
     @PostMapping
     public ResponseEntity<CommentResponseDTO> create(
         @PathVariable @Positive Long postId,
@@ -48,6 +50,7 @@ public class CommentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
+    // exclui comentário da postagem
     @DeleteMapping("/{commentId}")
     public ResponseEntity<Void> delete(
         @PathVariable @Positive Long postId,

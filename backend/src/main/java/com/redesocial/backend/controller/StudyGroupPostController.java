@@ -33,6 +33,7 @@ public class StudyGroupPostController {
         this.studyGroupPostService = studyGroupPostService;
     }
 
+    // lista postagens do grupo
     @GetMapping
     public ResponseEntity<Page<StudyGroupPostResponseDTO>> list(
         @PathVariable @Positive Long groupId,
@@ -43,6 +44,7 @@ public class StudyGroupPostController {
         return ResponseEntity.ok(studyGroupPostService.listByGroup(groupId, currentStudentId, pageable));
     }
 
+    // cria postagem no grupo
     @PostMapping
     public ResponseEntity<StudyGroupPostResponseDTO> create(
         @PathVariable @Positive Long groupId,

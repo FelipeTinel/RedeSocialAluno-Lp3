@@ -41,6 +41,7 @@ public class CommentService {
 
     @Transactional(readOnly = true)
     public List<CommentResponseDTO> listByPost(Long postId) {
+        // valida existência da postagem
         if (!postRepository.existsById(postId)) {
             throw new ResourceNotFoundException("Postagem não encontrada");
         }
@@ -53,9 +54,11 @@ public class CommentService {
 
     @Transactional
     public CommentResponseDTO create(Long postId, Long authorId, CommentRequestDTO dto) {
+        // valida postagem existente
         Post post = postRepository.findById(postId)
             .orElseThrow(() -> new ResourceNotFoundException("Postagem não encontrada"));
 
+        // valida autor ativo
         Student author = studentRepository.findById(authorId)
             .filter(student -> student.getDeletedAt() == null)
             .orElseThrow(StudentNotFoundException::new);
@@ -65,6 +68,7 @@ public class CommentService {
         comment.setAuthor(author);
         comment.setContent(dto.content().trim());
 
+        // envia notificação ao autor
         notificationService.createAndSend(
             post.getAuthor().getId(),
             authorId,
@@ -81,11 +85,12 @@ public class CommentService {
         Comment comment = commentRepository.findById(commentId)
             .orElseThrow(() -> new ResourceNotFoundException("Comentário não encontrado"));
 
+        // valida vínculo com a postagem
         if (!comment.getPost().getId().equals(postId)) {
             throw new ResourceNotFoundException("Comentário não pertence a esta postagem");
         }
 
-        // somente o autor pode excluir o próprio comentário
+        // valida se é o autor
         if (!comment.getAuthor().getId().equals(currentStudentId)) {
             throw new ForbiddenActionException("Apenas o autor pode excluir este comentário");
         }

@@ -29,6 +29,7 @@ public class AuthController {
         this.authService = authService;
     }
 
+    // cadastra novo estudante
     @PostMapping("/register")
     public ResponseEntity<AuthResponseDTO> register(
         @RequestBody @Valid RegisterRequestDTO dto,
@@ -39,6 +40,7 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(authResponse);
     }
 
+    // autentica estudante na sessão
     @PostMapping("/login")
     public ResponseEntity<AuthResponseDTO> login(
         @RequestBody @Valid LoginRequestDTO dto,
@@ -49,6 +51,7 @@ public class AuthController {
         return ResponseEntity.ok(authResponse);
     }
 
+    // retorna usuário autenticado
     @GetMapping("/me")
     public ResponseEntity<AuthResponseDTO> me(@AuthenticationPrincipal StudentUserDetails user) {
         return ResponseEntity.ok(authService.me(user));

@@ -40,6 +40,7 @@ public class PostService {
 
     @Transactional
     public PostResponseDTO create(Long authorId, PostRequestDTO dto) {
+        // valida autor ativo
         Student author = studentRepository.findById(authorId)
             .filter(student -> student.getDeletedAt() == null)
             .orElseThrow(StudentNotFoundException::new);
@@ -55,6 +56,7 @@ public class PostService {
 
     @Transactional(readOnly = true)
     public Page<PostResponseDTO> findAll(Long currentStudentId, Pageable pageable) {
+        // personaliza feed para aluno autenticado
         Page<Post> posts = (currentStudentId != null)
             ? postRepository.findFeedForStudent(currentStudentId, pageable)
             : postRepository.findByHiddenFalseOrderByCreatedAtDesc(pageable);
@@ -63,6 +65,7 @@ public class PostService {
 
     @Transactional(readOnly = true)
     public Page<PostResponseDTO> findByAuthor(Long authorId, Long currentStudentId, Pageable pageable) {
+        // lista apenas postagens visíveis
         return postRepository.findByAuthorIdAndHiddenFalseOrderByCreatedAtDesc(authorId, pageable)
             .map(post -> toResponse(post, currentStudentId));
     }
@@ -77,12 +80,12 @@ public class PostService {
     public PostResponseDTO update(Long postId, Long currentStudentId, PostRequestDTO dto) {
         Post post = findPostOrThrow(postId);
 
-        // RN01: somente o autor pode editar sua postagem
+        // valida se é o autor
         if (!post.getAuthor().getId().equals(currentStudentId)) {
             throw new ForbiddenActionException("Apenas o autor pode editar esta postagem");
         }
 
-        // RNF27: atualiza apenas os campos editáveis
+        // atualiza apenas campos editáveis
         post.setContent(dto.content().trim());
         post.setImageUrl(normalizeImageUrl(dto.imageUrl()));
 
@@ -94,12 +97,12 @@ public class PostService {
     public void delete(Long postId, Long currentStudentId) {
         Post post = findPostOrThrow(postId);
 
-        // RN01: somente o autor pode excluir sua postagem
+        // valida se é o autor
         if (!post.getAuthor().getId().equals(currentStudentId)) {
             throw new ForbiddenActionException("Apenas o autor pode excluir esta postagem");
         }
 
-        // RN05: CascadeType.ALL + orphanRemoval remove comentários e curtidas automaticamente
+        // exclui postagem em cascata
         postRepository.delete(post);
     }
 

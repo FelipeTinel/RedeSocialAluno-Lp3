@@ -1,5 +1,6 @@
 <main class="min-h-screen px-4 py-6 sm:px-6 lg:px-8">
   <section class="mx-auto max-w-2xl space-y-5">
+    <!-- Cabeçalho do feed -->
     <header class="rounded-[1.75rem] bg-white p-4 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.14)] sm:p-5">
       <h1 class="text-lg font-extrabold tracking-tight text-slate-900">
         Feed de postagens
@@ -14,6 +15,7 @@
         class="rounded-[1.75rem] bg-white p-4 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.14)] sm:p-5"
         aria-label="Criar nova postagem"
       >
+        <!-- Formulário de nova postagem -->
         <form [formGroup]="createForm" (ngSubmit)="createPost()" novalidate class="space-y-3">
           <div>
             <div class="flex items-center justify-between">
@@ -84,6 +86,7 @@
           </div>
 
           <div class="flex justify-end">
+            <!-- Botão publicar postagem -->
             <button
               type="submit"
               [disabled]="createForm.invalid || isCreating()"
@@ -103,6 +106,7 @@
       </p>
     }
 
+    <!-- Mensagem de sucesso -->
     @if (successMessage()) {
       <div
         class="flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700"
@@ -119,6 +123,7 @@
       </div>
     }
 
+    <!-- Mensagem de erro -->
     @if (errorMessage()) {
       <div
         class="flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
@@ -144,6 +149,7 @@
         Ainda não há postagens. Seja a primeira pessoa a publicar!
       </p>
     } @else {
+      <!-- Lista de postagens -->
       <div class="space-y-8">
         @for (post of posts(); track post.id) {
           <app-post-card

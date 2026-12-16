@@ -35,6 +35,7 @@ export class PostComments implements OnInit {
   readonly commentToDelete = signal<CommentResponseDTO | null>(null);
   readonly errorMessage = signal<string | null>(null);
 
+  // validações do novo comentário
   readonly form = this.fb.nonNullable.group({
     content: ['', [Validators.required, nonBlankValidator, Validators.maxLength(500)]],
   });
@@ -45,11 +46,13 @@ export class PostComments implements OnInit {
     this.loadComments();
   }
 
+  // verifica se é o autor
   isAuthor(comment: CommentResponseDTO): boolean {
     const student = this.currentStudent();
     return student !== null && student.id === comment.author.id;
   }
 
+  // carrega comentários da postagem
   loadComments(): void {
     this.errorMessage.set(null);
     this.isLoading.set(true);
@@ -70,7 +73,9 @@ export class PostComments implements OnInit {
       });
   }
 
+  // envia novo comentário
   submit(): void {
+    // impede envio sem login
     if (!this.isAuthenticated()) {
       this.errorMessage.set('Faça login para comentar nesta postagem.');
       return;
@@ -103,6 +108,7 @@ export class PostComments implements OnInit {
       });
   }
 
+  // abre confirmação apenas para autor
   requestDelete(comment: CommentResponseDTO): void {
     if (!this.isAuthor(comment)) {
       return;
@@ -111,6 +117,7 @@ export class PostComments implements OnInit {
     this.commentToDelete.set(comment);
   }
 
+  // exclui comentário no backend
   confirmDelete(): void {
     const target = this.commentToDelete();
     if (!target || this.isDeleting()) {

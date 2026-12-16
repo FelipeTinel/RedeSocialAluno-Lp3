@@ -8,10 +8,12 @@ export class FollowService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/students`;
 
+  // segue um aluno
   follow(studentId: number): Observable<void> {
     return this.http.post<void>(`${this.apiUrl}/${studentId}/followers`, {});
   }
 
+  // deixa de seguir aluno
   unfollow(studentId: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${studentId}/followers`);
   }

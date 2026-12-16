@@ -26,6 +26,7 @@ export class StudyGroupService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/study-groups`;
 
+  // lista grupos com filtros
   list(options: ListStudyGroupsParams = {}): Observable<PageResponseDTO<StudyGroupResponseDTO>> {
     let params = new HttpParams();
 
@@ -45,42 +46,52 @@ export class StudyGroupService {
     return this.http.get<PageResponseDTO<StudyGroupResponseDTO>>(this.apiUrl, { params });
   }
 
+  // busca grupo por ID
   findById(id: number): Observable<StudyGroupResponseDTO> {
     return this.http.get<StudyGroupResponseDTO>(`${this.apiUrl}/${id}`);
   }
 
+  // cria grupo de estudo
   create(payload: StudyGroupRequestDTO): Observable<StudyGroupResponseDTO> {
     return this.http.post<StudyGroupResponseDTO>(this.apiUrl, payload);
   }
 
+  // atualiza grupo de estudo
   update(id: number, payload: StudyGroupRequestDTO): Observable<StudyGroupResponseDTO> {
     return this.http.put<StudyGroupResponseDTO>(`${this.apiUrl}/${id}`, payload);
   }
 
+  // exclui grupo de estudo
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
+  // lista membros do grupo
   listMembers(groupId: number): Observable<StudentSummaryDTO[]> {
     return this.http.get<StudentSummaryDTO[]>(`${this.apiUrl}/${groupId}/members`);
   }
 
+  // consulta participação no grupo
   getMembership(groupId: number): Observable<StudyGroupMembershipResponseDTO> {
     return this.http.get<StudyGroupMembershipResponseDTO>(`${this.apiUrl}/${groupId}/membership`);
   }
 
+  // entra no grupo
   join(groupId: number): Observable<StudyGroupResponseDTO> {
     return this.http.post<StudyGroupResponseDTO>(`${this.apiUrl}/${groupId}/members`, {});
   }
 
+  // sai do grupo
   leave(groupId: number): Observable<StudyGroupResponseDTO> {
     return this.http.delete<StudyGroupResponseDTO>(`${this.apiUrl}/${groupId}/members`);
   }
 
+  // lista mensagens do chat
   listMessages(groupId: number): Observable<StudyGroupMessageResponseDTO[]> {
     return this.http.get<StudyGroupMessageResponseDTO[]>(`${this.apiUrl}/${groupId}/messages`);
   }
 
+  // envia mensagem no chat
   sendMessage(
     groupId: number,
     payload: StudyGroupMessageRequestDTO
@@ -91,10 +102,12 @@ export class StudyGroupService {
     );
   }
 
+  // exclui mensagem do chat
   deleteMessage(groupId: number, messageId: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${groupId}/messages/${messageId}`);
   }
 
+  // lista postagens do grupo
   listPosts(
     groupId: number,
     page = 0,
@@ -107,6 +120,7 @@ export class StudyGroupService {
     );
   }
 
+  // cria postagem no grupo
   createPost(groupId: number, payload: PostRequestDTO): Observable<StudyGroupPostResponseDTO> {
     return this.http.post<StudyGroupPostResponseDTO>(`${this.apiUrl}/${groupId}/posts`, payload);
   }

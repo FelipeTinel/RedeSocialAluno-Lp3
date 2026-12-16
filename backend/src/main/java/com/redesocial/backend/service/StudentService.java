@@ -29,6 +29,7 @@ public class StudentService{
     public Page<StudentSummaryDTO> listActive(String searchTerm, Pageable pageable){
 
     Page<Student> students;
+        // filtra alunos ativos por busca
         if (searchTerm != null && !searchTerm.isBlank()){
             students = studentRepository.searchActive(searchTerm.trim(), pageable);
         } else{
@@ -40,6 +41,7 @@ public class StudentService{
 
     @Transactional
     public StudentProfileResponseDTO update(Long id, Long currentStudentId, StudentUpdateRequestDTO dto){
+        // valida se é o próprio aluno
         if (!id.equals(currentStudentId)) throw new ForbiddenActionException("Você só pode editar o próprio perfil");
         
         Student student = findStudentOrThrow(id);
@@ -47,9 +49,11 @@ public class StudentService{
         String trimmedEmail = dto.email().trim();
         String trimmedRegistration = dto.registration().trim();
 
+        // impede email duplicado
         if (studentRepository.existsByEmailAndIdNot(trimmedEmail, id)){
             throw new ConflictException("Esse email já existe");
         }
+        // impede matrícula duplicada
         if (studentRepository.existsByRegistrationAndIdNot(trimmedRegistration, id)){
             throw new ConflictException("Essa matricula já existe");
         }
@@ -62,6 +66,7 @@ public class StudentService{
         student.setBio(normalizeOptionalText(dto.bio()));
         student.setAvatarUrl(normalizeOptionalText(dto.avatarUrl()));
         String normalizedBannerColor = normalizeOptionalText(dto.bannerColor());
+        // mantém cor atual se vazia
         if (normalizedBannerColor != null) {
             student.setBannerColor(normalizedBannerColor);
         }
@@ -72,9 +77,11 @@ public class StudentService{
 
     @Transactional
     public void delete(Long id, Long currentStudentId){
+        // valida se é o próprio aluno
         if (!id.equals(currentStudentId)) throw new ForbiddenActionException("Você não pode deletar o perfil de outra pessoa");
 
         Student student = findStudentOrThrow(id);
+        // realiza exclusão lógica do aluno
         student.setDeletedAt(LocalDateTime.now());
         studentRepository.save(student);
     }

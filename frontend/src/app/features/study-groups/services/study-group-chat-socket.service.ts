@@ -10,7 +10,9 @@ export class StudyGroupChatSocketService {
 
   readonly events$ = this.eventsSubject.asObservable();
 
+  // abre conexão WebSocket do chat
   connect(): void {
+    // evita reconexão se já ativo
     if (
       this.socket &&
       (this.socket.readyState === WebSocket.OPEN || this.socket.readyState === WebSocket.CONNECTING)
@@ -20,6 +22,7 @@ export class StudyGroupChatSocketService {
 
     const ws = new WebSocket(`${this.resolveWsBaseUrl()}/chat`);
 
+    // recebe evento do chat
     ws.onmessage = (event: MessageEvent<string>) => {
       try {
         const parsed = JSON.parse(event.data) as Partial<StudyGroupChatEventDTO>;
@@ -33,12 +36,14 @@ export class StudyGroupChatSocketService {
       }
     };
 
+    // limpa referência ao fechar conexão
     ws.onclose = () => {
       if (this.socket === ws) {
         this.socket = null;
       }
     };
 
+    // encerra conexão em caso de erro
     ws.onerror = () => {
       ws.close();
     };
@@ -46,6 +51,7 @@ export class StudyGroupChatSocketService {
     this.socket = ws;
   }
 
+  // fecha conexão WebSocket
   disconnect(): void {
     if (this.socket) {
       const ws = this.socket;
@@ -54,6 +60,7 @@ export class StudyGroupChatSocketService {
     }
   }
 
+  // resolve URL base do WebSocket
   private resolveWsBaseUrl(): string {
     if (environment.wsUrl.startsWith('ws://') || environment.wsUrl.startsWith('wss://')) {
       return environment.wsUrl;

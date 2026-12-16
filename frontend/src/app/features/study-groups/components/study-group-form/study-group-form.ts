@@ -25,6 +25,7 @@ export class StudyGroupForm implements OnInit {
   readonly isSubmitting = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
+  // formulário de grupo de estudo
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, nonBlankValidator, Validators.maxLength(120)]],
     subject: ['', [Validators.required, nonBlankValidator, Validators.maxLength(120)]],
@@ -34,6 +35,7 @@ export class StudyGroupForm implements OnInit {
 
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
+    // verifica se é modo edição
     if (idParam) {
       const parsedId = Number(idParam);
       if (Number.isInteger(parsedId) && parsedId > 0) {
@@ -45,6 +47,7 @@ export class StudyGroupForm implements OnInit {
     }
   }
 
+  // carrega grupo para edição
   private loadGroup(id: number): void {
     this.isLoading.set(true);
     this.errorMessage.set(null);
@@ -69,6 +72,7 @@ export class StudyGroupForm implements OnInit {
       });
   }
 
+  // valida e salva grupo
   submit(): void {
     if (this.form.invalid || this.isSubmitting()) {
       this.form.markAllAsTouched();
@@ -87,6 +91,7 @@ export class StudyGroupForm implements OnInit {
     };
 
     const currentId = this.groupId();
+    // decide entre criar ou atualizar
     const request$ =
       currentId !== null
         ? this.studyGroupService.update(currentId, payload)

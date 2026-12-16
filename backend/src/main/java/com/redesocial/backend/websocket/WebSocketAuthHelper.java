@@ -10,6 +10,7 @@ final class WebSocketAuthHelper {
     private WebSocketAuthHelper() {
     }
 
+    // extrai id do estudante autenticado
     static Long resolveStudentId(WebSocketSession session) {
         if (session.getPrincipal() instanceof Authentication auth
                 && auth.getPrincipal() instanceof StudentUserDetails user) {

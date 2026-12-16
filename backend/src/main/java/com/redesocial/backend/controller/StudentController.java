@@ -37,6 +37,7 @@ public class StudentController {
         this.studentService = studentService;
     }
 
+    // lista estudantes ativos paginados
     @GetMapping
     public ResponseEntity<Page<StudentSummaryDTO>> list(
         @RequestParam(required=false) String searchTerm,
@@ -47,6 +48,7 @@ public class StudentController {
         return ResponseEntity.ok(students);
     }
 
+    // atualiza perfil do estudante
     @PutMapping("/{id}")
     public ResponseEntity<StudentProfileResponseDTO> update(
         @PathVariable @Positive Long id,
@@ -57,6 +59,7 @@ public class StudentController {
         return ResponseEntity.ok(updated);
     }
 
+    // exclui conta do estudante
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
         HttpServletRequest request,
@@ -65,7 +68,7 @@ public class StudentController {
     ) {
         studentService.delete(id, user.getId());
 
-        //log off the user after it gets deleted
+        // encerra sessão após excluir conta
         HttpSession session = request.getSession(false);
         if (session != null) session.invalidate();
         SecurityContextHolder.clearContext();

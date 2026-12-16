@@ -37,13 +37,16 @@ public class PostLikeService {
 
     @Transactional
     public PostLikeResponseDTO like(Long postId, Long studentId) {
+        // valida postagem existente
         Post post = postRepository.findById(postId)
             .orElseThrow(() -> new ResourceNotFoundException("Postagem não encontrada"));
 
+        // valida aluno ativo
         Student student = studentRepository.findById(studentId)
             .filter(s -> s.getDeletedAt() == null)
             .orElseThrow(StudentNotFoundException::new);
 
+        // impede curtida duplicada
         if (postLikeRepository.existsByPostIdAndStudentId(postId, studentId)) {
             throw new ConflictException("Você já curtiu esta postagem");
         }
@@ -53,6 +56,7 @@ public class PostLikeService {
         like.setStudent(student);
         postLikeRepository.save(like);
 
+        // envia notificação ao autor
         notificationService.createAndSend(
             post.getAuthor().getId(), 
             studentId, 
@@ -66,10 +70,12 @@ public class PostLikeService {
 
     @Transactional
     public PostLikeResponseDTO unlike(Long postId, Long studentId) {
+        // valida existência da postagem
         if (!postRepository.existsById(postId)) {
             throw new ResourceNotFoundException("Postagem não encontrada");
         }
 
+        // exige curtida prévia
         PostLike like = postLikeRepository.findByPostIdAndStudentId(postId, studentId)
             .orElseThrow(() -> new ResourceNotFoundException("Você ainda não curtiu esta postagem"));
 

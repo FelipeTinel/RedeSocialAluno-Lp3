@@ -45,6 +45,7 @@ public class StudyGroupPostService {
 
     @Transactional(readOnly = true)
     public Page<StudyGroupPostResponseDTO> listByGroup(Long groupId, Long currentStudentId, Pageable pageable) {
+        // valida existência do grupo
         findGroupOrThrow(groupId);
         return postRepository.findByStudyGroupIdAndHiddenFalseOrderByCreatedAtDesc(groupId, pageable)
             .map(post -> toResponse(post, currentStudentId));
@@ -53,10 +54,12 @@ public class StudyGroupPostService {
     @Transactional
     public StudyGroupPostResponseDTO createInGroup(Long groupId, Long studentId, PostRequestDTO dto) {
         StudyGroup group = findGroupOrThrow(groupId);
+        // valida autor ativo
         Student author = studentRepository.findById(studentId)
             .filter(student -> student.getDeletedAt() == null)
             .orElseThrow(StudentNotFoundException::new);
 
+        // exige ser membro do grupo
         if (!studyGroupRepository.existsByIdAndMembersId(groupId, studentId)) {
             throw new ForbiddenActionException("Apenas membros podem publicar neste grupo de estudo");
         }

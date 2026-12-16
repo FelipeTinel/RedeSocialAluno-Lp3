@@ -25,12 +25,14 @@ export class PostDetail implements OnInit {
   ngOnInit(): void {
     this.openComments.set(this.route.snapshot.queryParamMap.get('openComments') === 'true');
     const id = Number(this.route.snapshot.paramMap.get('id'));
+    // valida id da postagem
     if (!Number.isInteger(id) || id <= 0) {
       this.errorMessage.set('Postagem inválida.');
       this.isLoading.set(false);
       return;
     }
 
+    // carrega detalhes da postagem
     this.postService
       .findById(id)
       .pipe(finalize(() => this.isLoading.set(false)))
@@ -47,6 +49,7 @@ export class PostDetail implements OnInit {
     this.post.set(updated);
   }
 
+  // redireciona para o feed
   protected onPostDeleted(): void {
     void this.router.navigate(['/']);
   }

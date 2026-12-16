@@ -32,6 +32,7 @@ export class App {
 
   constructor() {
     effect(() => {
+      // conecta notificações quando autenticado
       if (this.isAuthenticated()) {
         this.notificationService.connect();
         this.notificationService.getUnreadCount().subscribe({
@@ -39,6 +40,7 @@ export class App {
           },
         });
       } else {
+        // desconecta notificações ao sair
         this.notificationService.disconnect();
       }
     });
@@ -53,6 +55,7 @@ export class App {
     { initialValue: this.router.url }
   );
 
+  // oculta layout em telas de login
   protected readonly isAuthRoute = computed(() => {
     const url = this.currentUrl();
     return url.startsWith('/login') || url.startsWith('/register');
@@ -62,6 +65,7 @@ export class App {
     this.globalErrorService.clear();
   }
 
+  // encerra sessão e vai ao login
   protected logout(): void {
     if (this.isLoggingOut()) {
       return;

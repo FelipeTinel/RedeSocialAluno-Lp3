@@ -44,6 +44,7 @@ public class StudyGroupService {
         studyGroup.setDescription(normalizeOptionalText(dto.description()));
         studyGroup.setImageUrl(normalizeOptionalText(dto.imageUrl()));
         studyGroup.setCreator(creator);
+        // adiciona criador como membro
         studyGroup.getMembers().add(creator);
 
         StudyGroup saved = studyGroupRepository.save(studyGroup);
@@ -53,6 +54,7 @@ public class StudyGroupService {
     @Transactional(readOnly = true)
     public Page<StudyGroupResponseDTO> findAll(Long currentStudentId, String subject, Pageable pageable) {
         Page<StudyGroup> groups;
+        // filtra grupos por disciplina
         if (subject != null && !subject.isBlank()) {
             groups = studyGroupRepository.findBySubjectContainingIgnoreCaseOrderByCreatedAtDesc(
                 subject.trim(),
@@ -80,6 +82,7 @@ public class StudyGroupService {
     public StudyGroupResponseDTO update(Long groupId, Long currentStudentId, StudyGroupRequestDTO dto) {
         StudyGroup group = findGroupOrThrow(groupId);
 
+        // valida se é o criador
         if (!group.getCreator().getId().equals(currentStudentId)) {
             throw new ForbiddenActionException("Apenas o criador pode editar este grupo de estudo");
         }
@@ -97,6 +100,7 @@ public class StudyGroupService {
     public void delete(Long groupId, Long currentStudentId) {
         StudyGroup group = findGroupOrThrow(groupId);
 
+        // valida se é o criador
         if (!group.getCreator().getId().equals(currentStudentId)) {
             throw new ForbiddenActionException("Apenas o criador pode excluir este grupo de estudo");
         }
@@ -109,10 +113,12 @@ public class StudyGroupService {
         StudyGroup group = findGroupOrThrow(groupId);
         Student student = findActiveStudentOrThrow(currentStudentId);
 
+        // impede entrada duplicada no grupo
         if (studyGroupRepository.existsByIdAndMembersId(groupId, currentStudentId)) {
             throw new ConflictException("Você já participa deste grupo de estudo");
         }
 
+        // adiciona aluno aos membros
         group.getMembers().add(student);
         StudyGroup updated = studyGroupRepository.save(group);
         return toResponse(updated, currentStudentId);
@@ -123,14 +129,17 @@ public class StudyGroupService {
         StudyGroup group = findGroupOrThrow(groupId);
         findActiveStudentOrThrow(currentStudentId);
 
+        // exige participação prévia no grupo
         if (!studyGroupRepository.existsByIdAndMembersId(groupId, currentStudentId)) {
             throw new ConflictException("Você não participa deste grupo de estudo");
         }
 
+        // impede saída do criador
         if (group.getCreator().getId().equals(currentStudentId)) {
             throw new ConflictException("O criador não pode sair do próprio grupo; exclua o grupo se desejar");
         }
 
+        // remove aluno dos membros
         group.getMembers().removeIf(member -> member.getId().equals(currentStudentId));
         StudyGroup updated = studyGroupRepository.save(group);
         return toResponse(updated, currentStudentId);
@@ -139,6 +148,7 @@ public class StudyGroupService {
     @Transactional(readOnly = true)
     public List<StudentSummaryDTO> listMembers(Long groupId) {
         StudyGroup group = findGroupOrThrow(groupId);
+        // filtra membros ativos em ordem
         return group.getMembers().stream()
             .filter(member -> member.getDeletedAt() == null)
             .sorted(Comparator.comparing(Student::getName, String.CASE_INSENSITIVE_ORDER))

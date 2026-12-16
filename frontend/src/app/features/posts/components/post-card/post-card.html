@@ -50,6 +50,7 @@
 
     @if (isAuthor() && !isEditing()) {
       <div class="flex shrink-0 items-center gap-1">
+        <!-- Botão editar postagem -->
         <button
           type="button"
           class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -63,6 +64,7 @@
           </svg>
         </button>
 
+        <!-- Botão excluir postagem -->
         <button
           type="button"
           class="rounded-lg p-2 text-slate-500 transition hover:bg-red-50 hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-red-500"
@@ -76,6 +78,7 @@
         </button>
       </div>
     } @else if (isAuthenticated() && !isAuthor() && !isReporting()) {
+      <!-- Botão denunciar postagem -->
       <button
         type="button"
         class="shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-amber-50 hover:text-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
@@ -106,6 +109,7 @@
 
   <!-- Corpo: modo leitura ou edição -->
   @if (isEditing()) {
+    <!-- Formulário de edição -->
     <form class="mt-4 space-y-3" [formGroup]="editForm" (ngSubmit)="submitEdit()" novalidate>
       <div>
         <label [for]="'edit-content-' + currentPost().id" class="block text-sm font-medium text-slate-700">
@@ -264,6 +268,7 @@
 
   <!-- Ações: curtir e comentários -->
   <footer class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+    <!-- Botão de curtir -->
     <button
       type="button"
       class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-60"
@@ -283,6 +288,7 @@
       <span class="hidden sm:inline">{{ currentPost().likesCount === 1 ? 'curtida' : 'curtidas' }}</span>
     </button>
 
+    <!-- Botão de comentários -->
     <button
       type="button"
       class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -300,6 +306,7 @@
     </button>
   </footer>
 
+  <!-- Seção de comentários -->
   @if (showComments()) {
     <app-post-comments
       [postId]="currentPost().id"
@@ -308,6 +315,7 @@
   }
 </article>
 
+<!-- Modal de confirmação -->
 <app-confirm-dialog
   [open]="showDeleteDialog()"
   title="Excluir postagem"

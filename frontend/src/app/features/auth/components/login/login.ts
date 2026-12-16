@@ -21,6 +21,7 @@ export class Login {
   readonly showPassword = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
+  // validações do formulário de login
   readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email, nonBlankValidator]],
     password: ['', [Validators.required, nonBlankValidator]],
@@ -30,7 +31,9 @@ export class Login {
     this.showPassword.update((visible) => !visible);
   }
 
+  // envia credenciais para autenticação
   submit(): void {
+    // bloqueia envio com formulário inválido
     if (this.form.invalid || this.isSubmitting()) {
       this.form.markAllAsTouched();
       return;
@@ -46,6 +49,7 @@ export class Login {
       .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
         next: () => {
+          // redireciona para o feed
           void this.router.navigate(['/']);
         },
         error: (err) => {

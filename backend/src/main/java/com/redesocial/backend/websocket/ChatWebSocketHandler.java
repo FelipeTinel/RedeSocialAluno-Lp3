@@ -38,6 +38,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
         this.studentRepository = studentRepository;
     }
 
+    // registra sessão websocket conectada
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
         Long senderId = WebSocketAuthHelper.resolveStudentId(session);
@@ -48,6 +49,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
         }
     }
 
+    // remove sessão websocket desconectada
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
         Long senderId = WebSocketAuthHelper.resolveStudentId(session);
@@ -56,6 +58,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
         }
     }
 
+    // processa mensagem websocket recebida
     @Override
     protected void handleTextMessage(WebSocketSession session, TextMessage message) {
         Long senderId = WebSocketAuthHelper.resolveStudentId(session);
@@ -85,6 +88,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
         }
     }
 
+    // envia mensagem direta em tempo real
     private void handleDirectMessage(Long senderId, String senderName, ChatMessageRequestDTO request) {
         Long recipientId = request.targetId();
 
@@ -98,6 +102,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
         sendToUser(senderId, response);
     }
 
+    // envia mensagem para grupo
     private void handleGroupMessage(Long senderId, String senderName, ChatMessageRequestDTO request) {
         Long groupId = request.targetId();
         Set<Long> members = membersByGroupId.get(groupId);
@@ -118,12 +123,14 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
         }
     }
 
+    // registra membro no grupo
     public void registerGroupMember(Long groupId, Long studentId) {
         membersByGroupId
             .computeIfAbsent(groupId, k -> ConcurrentHashMap.newKeySet())
             .add(studentId);
     }
 
+    // envia payload para sessões do usuário
     private void sendToUser(Long userId, Object payload) {
         Set<WebSocketSession> sessions = sessionsByUserId.get(userId);
         if (sessions == null || sessions.isEmpty()) {
@@ -172,6 +179,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
             .orElse("Estudante #" + senderId);
     }
 
+    // transmite evento aos membros do grupo
     public void broadcastToGroupMembers(Collection<Long> memberIds, StudyGroupChatEventDTO event){
         if(memberIds == null || memberIds.isEmpty()) return;
         

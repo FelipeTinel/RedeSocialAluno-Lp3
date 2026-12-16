@@ -19,11 +19,13 @@ public class StudentProfileController {
         this.service = service;
     }
 
+    // busca perfil do usuário logado
     @GetMapping("/me")
     public StudentProfileResponseDTO me(@AuthenticationPrincipal StudentUserDetails me) {
         return service.getProfile(me.getId(), me.getId());
     }
 
+    // busca perfil do estudante
     @GetMapping("/{id}")
     public StudentProfileResponseDTO byId(@PathVariable @Positive Long id,
                                           @AuthenticationPrincipal StudentUserDetails me) {

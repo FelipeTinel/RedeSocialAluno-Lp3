@@ -21,6 +21,7 @@ export class Register {
   readonly showPassword = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
+  // validações do formulário de cadastro
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, nonBlankValidator]],
     registration: ['', [Validators.required, nonBlankValidator]],
@@ -34,7 +35,9 @@ export class Register {
     this.showPassword.update((visible) => !visible);
   }
 
+  // envia dados para cadastro
   submit(): void {
+    // bloqueia envio com formulário inválido
     if (this.form.invalid || this.isSubmitting()) {
       this.form.markAllAsTouched();
       return;
@@ -57,6 +60,7 @@ export class Register {
       .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
         next: () => {
+          // redireciona para o feed
           void this.router.navigate(['/']);
         },
         error: (err) => {

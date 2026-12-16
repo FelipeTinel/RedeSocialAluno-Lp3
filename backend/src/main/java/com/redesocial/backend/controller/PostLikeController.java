@@ -27,6 +27,7 @@ public class PostLikeController {
         this.postLikeService = postLikeService;
     }
 
+    // curte postagem
     @PostMapping
     public ResponseEntity<PostLikeResponseDTO> like(
         @PathVariable @Positive Long postId,
@@ -36,6 +37,7 @@ public class PostLikeController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    // remove curtida da postagem
     @DeleteMapping
     public ResponseEntity<PostLikeResponseDTO> unlike(
         @PathVariable @Positive Long postId,

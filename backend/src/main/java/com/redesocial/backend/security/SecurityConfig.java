@@ -31,6 +31,7 @@ import tools.jackson.databind.ObjectMapper;
 @EnableWebSecurity
 public class SecurityConfig {
 
+    // configura filtros e regras http
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper objectMapper) throws Exception {
         return http
@@ -39,6 +40,7 @@ public class SecurityConfig {
             .headers(headers ->
                 headers.frameOptions(frame -> frame.sameOrigin())
             )
+            // limita uma sessão por usuário
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
                 .maximumSessions(1)
@@ -46,6 +48,7 @@ public class SecurityConfig {
             .securityContext(context ->
                 context.securityContextRepository(securityContextRepository())
             )
+            // retorna erro json de autenticação
             .exceptionHandling(ex -> ex
                 .authenticationEntryPoint((request, response, authException) ->
                     writeApiError(response, objectMapper, HttpStatus.UNAUTHORIZED, "Autenticação necessária")
@@ -54,6 +57,7 @@ public class SecurityConfig {
                     writeApiError(response, objectMapper, HttpStatus.FORBIDDEN, "Acesso negado")
                 )
             )
+            // define rotas públicas e protegidas
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/auth/**").permitAll()
                 .requestMatchers("/h2-console/**").permitAll()
@@ -62,6 +66,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/posts/**", "/api/study-groups/**", "/api/students/**").permitAll()
                 .anyRequest().authenticated()
             )
+            // encerra sessão no logout
             .logout(logout -> logout
                 .logoutUrl("/auth/logout")
                 .invalidateHttpSession(true)
@@ -81,6 +86,7 @@ public class SecurityConfig {
         return config.getAuthenticationManager();
     }
 
+    // criptografa senhas com bcrypt
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -91,6 +97,7 @@ public class SecurityConfig {
         return new HttpSessionEventPublisher();
     }
 
+    // escreve resposta de erro json
     private void writeApiError(
         HttpServletResponse response,
         ObjectMapper objectMapper,

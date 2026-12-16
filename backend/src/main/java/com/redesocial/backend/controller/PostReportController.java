@@ -29,6 +29,7 @@ public class PostReportController {
         this.postReportService = postReportService;
     }
 
+    // registra denúncia na postagem
     @PostMapping
     public ResponseEntity<PostReportResponseDTO> report(
         @PathVariable @Positive Long postId,

@@ -1,5 +1,6 @@
 <div class="relative inline-block">
   @if (!isFollowing()) {
+    <!-- Botão de seguir -->
     <button
       type="button"
       [disabled]="disabled()"
@@ -9,6 +10,7 @@
       {{ disabled() ? 'Aguarde...' : 'Seguir' }}
     </button>
   } @else {
+    <!-- Botão de seguindo -->
     <button
       type="button"
       [disabled]="disabled()"
@@ -19,6 +21,7 @@
     </button>
   }
 
+  <!-- Modal de deixar de seguir -->
   @if (showUnfollowModal()) {
     <div
       class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 px-4"
@@ -38,6 +41,7 @@
         </p>
 
         <div class="mt-5 flex items-center justify-end gap-2.5">
+          <!-- Botão cancelar unfollow -->
           <button
             type="button"
             (click)="cancelUnfollow()"
@@ -45,6 +49,7 @@
           >
             Cancelar
           </button>
+          <!-- Botão confirmar unfollow -->
           <button
             type="button"
             (click)="confirmUnfollow()"

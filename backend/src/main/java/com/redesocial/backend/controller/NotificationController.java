@@ -29,6 +29,7 @@ public class NotificationController {
         this.notificationService = notificationService;
     }
 
+    // lista notificações paginadas
     @GetMapping
     public ResponseEntity<Page<NotificationResponseDTO>> list(
         @AuthenticationPrincipal StudentUserDetails user,
@@ -37,11 +38,13 @@ public class NotificationController {
         return ResponseEntity.ok(notificationService.listForStudent(user.getId(), pageable));
     }
 
+    // conta notificações não lidas
     @GetMapping("/unread-count")
     public ResponseEntity<Long> countUnread(@AuthenticationPrincipal StudentUserDetails user) {
         return ResponseEntity.ok(notificationService.countUnread(user.getId()));
     }
 
+    // marca notificação como lida
     @PatchMapping("/{id}/read")
     public ResponseEntity<Void> markAsRead(
         @PathVariable @Positive Long id,
@@ -51,6 +54,7 @@ public class NotificationController {
         return ResponseEntity.noContent().build();
     }
 
+    // marca todas como lidas
     @PatchMapping("/read-all")
     public ResponseEntity<Void> markAllAsRead(@AuthenticationPrincipal StudentUserDetails user) {
         notificationService.markAllAsRead(user.getId());

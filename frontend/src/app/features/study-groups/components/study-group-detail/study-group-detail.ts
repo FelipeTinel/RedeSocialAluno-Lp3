@@ -60,18 +60,22 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
   readonly errorMessage = signal<string | null>(null);
   readonly feedbackMessage = signal<string | null>(null);
 
+  // verifica se é o criador
   readonly isCreator = computed(() => {
     const g = this.group();
     const student = this.currentStudent();
     return g !== null && student !== null && g.creator.id === student.id;
   });
 
+  // verifica se é membro
   readonly isMember = computed(() => Boolean(this.group()?.joinedByMe));
 
+  // formulário de mensagem do chat
   readonly messageForm = this.fb.nonNullable.group({
     content: ['', [Validators.required, nonBlankValidator, Validators.maxLength(1000)]],
   });
 
+  // formulário de postagem no grupo
   readonly postForm = this.fb.nonNullable.group({
     content: ['', [Validators.required, nonBlankValidator, Validators.maxLength(500)]],
     imageUrl: ['', [Validators.maxLength(500)]],
@@ -83,6 +87,7 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
     const idParam = this.route.snapshot.paramMap.get('id');
     const groupId = Number(idParam);
 
+    // valida ID da rota
     if (!Number.isInteger(groupId) || groupId <= 0) {
       this.errorMessage.set('Grupo de estudo inválido.');
       return;
@@ -95,10 +100,12 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
     this.stopChatSocket();
   }
 
+  // alterna aba ativa
   setTab(tab: StudyGroupTab): void {
     this.activeTab.set(tab);
   }
 
+  // carrega detalhes do grupo
   loadGroup(groupId: number): void {
     this.isLoading.set(true);
     this.errorMessage.set(null);
@@ -128,6 +135,7 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
       });
   }
 
+  // carrega lista de membros
   loadMembers(groupId: number): void {
     this.studyGroupService.listMembers(groupId).subscribe({
       next: (list) => this.members.set(list),
@@ -135,6 +143,7 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
     });
   }
 
+  // carrega mensagens do chat
   loadMessages(groupId: number, silent = false): void {
     if (!silent) {
       this.isLoadingMessages.set(true);
@@ -161,6 +170,7 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
       });
   }
 
+  // carrega postagens do grupo
   loadPosts(groupId: number): void {
     this.isLoadingPosts.set(true);
 
@@ -177,12 +187,14 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
       });
   }
 
+  // entra ou sai do grupo
   toggleMembership(): void {
     const current = this.group();
     if (!current || this.isTogglingMembership()) {
       return;
     }
 
+    // exige autenticação para participar
     if (!this.isAuthenticated()) {
       this.errorMessage.set('Faça login para participar deste grupo.');
       return;
@@ -221,6 +233,7 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
       });
   }
 
+  // valida e envia mensagem
   sendMessage(): void {
     const current = this.group();
     if (!current || !current.joinedByMe || this.messageForm.invalid || this.isSendingMessage()) {
@@ -250,15 +263,18 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
       });
   }
 
+  // permissão para excluir mensagem
   canDeleteMessage(message: StudyGroupMessageResponseDTO): boolean {
     const student = this.currentStudent();
     return student !== null && (student.id === message.sender.id || this.isCreator());
   }
 
+  // verifica se mensagem é própria
   isOwnMessage(message: StudyGroupMessageResponseDTO): boolean {
     return this.currentStudent()?.id === message.sender.id;
   }
 
+  // abre confirmação de exclusão
   requestDeleteMessage(message: StudyGroupMessageResponseDTO): void {
     if (!this.canDeleteMessage(message)) {
       return;
@@ -266,6 +282,7 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
     this.messageToDelete.set(message);
   }
 
+  // exclui mensagem do chat
   confirmDeleteMessage(): void {
     const current = this.group();
     const target = this.messageToDelete();
@@ -291,6 +308,7 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
       });
   }
 
+  // valida e cria postagem
   createPost(): void {
     const current = this.group();
     if (!current || !current.joinedByMe || this.postForm.invalid || this.isCreatingPost()) {
@@ -322,6 +340,7 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
       });
   }
 
+  // solicita exclusão do grupo
   requestDeleteGroup(): void {
     if (!this.isCreator()) {
       return;
@@ -329,6 +348,7 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
     this.confirmDeleteGroupOpen.set(true);
   }
 
+  // exclui grupo de estudo
   confirmDeleteGroup(): void {
     const current = this.group();
     if (!current || this.isDeletingGroup()) {
@@ -353,6 +373,7 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
       });
   }
 
+  // conecta ao WebSocket do chat
   private startChatSocket(groupId: number): void {
     this.stopChatSocket();
     this.chatSocketService.connect();
@@ -361,12 +382,14 @@ export class StudyGroupDetail implements OnInit, OnDestroy {
     });
   }
 
+  // desconecta WebSocket do chat
   private stopChatSocket(): void {
     this.chatSocketSub?.unsubscribe();
     this.chatSocketSub = null;
     this.chatSocketService.disconnect();
   }
 
+  // processa eventos do chat
   private handleChatEvent(groupId: number, event: StudyGroupChatEventDTO): void {
     if (event.groupId !== groupId) {
       return;

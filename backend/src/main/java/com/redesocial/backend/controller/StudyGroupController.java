@@ -40,6 +40,7 @@ public class StudyGroupController {
         this.studyGroupService = studyGroupService;
     }
 
+    // lista grupos de estudo paginados
     @GetMapping
     public ResponseEntity<Page<StudyGroupResponseDTO>> list(
         @RequestParam(required = false) String subject,
@@ -57,6 +58,7 @@ public class StudyGroupController {
         return ResponseEntity.ok(groups);
     }
 
+    // busca grupo por id
     @GetMapping("/{id}")
     public ResponseEntity<StudyGroupResponseDTO> findById(
         @PathVariable @Positive Long id,
@@ -66,6 +68,7 @@ public class StudyGroupController {
         return ResponseEntity.ok(studyGroupService.findById(id, currentStudentId));
     }
 
+    // cria novo grupo de estudo
     @PostMapping
     public ResponseEntity<StudyGroupResponseDTO> create(
         @AuthenticationPrincipal StudentUserDetails user,
@@ -75,6 +78,7 @@ public class StudyGroupController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
+    // atualiza grupo de estudo
     @PutMapping("/{id}")
     public ResponseEntity<StudyGroupResponseDTO> update(
         @PathVariable @Positive Long id,
@@ -85,6 +89,7 @@ public class StudyGroupController {
         return ResponseEntity.ok(updated);
     }
 
+    // exclui grupo de estudo
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
         @PathVariable @Positive Long id,
@@ -94,6 +99,7 @@ public class StudyGroupController {
         return ResponseEntity.noContent().build();
     }
 
+    // lista membros do grupo
     @GetMapping("/{id}/members")
     public ResponseEntity<List<StudentSummaryDTO>> listMembers(
         @PathVariable @Positive Long id
@@ -101,6 +107,7 @@ public class StudyGroupController {
         return ResponseEntity.ok(studyGroupService.listMembers(id));
     }
 
+    // consulta vínculo do usuário no grupo
     @GetMapping("/{id}/membership")
     public ResponseEntity<StudyGroupMembershipResponseDTO> getMembership(
         @PathVariable @Positive Long id,
@@ -110,6 +117,7 @@ public class StudyGroupController {
         return ResponseEntity.ok(studyGroupService.getMembership(id, currentStudentId));
     }
 
+    // entra no grupo de estudo
     @PostMapping("/{id}/members")
     public ResponseEntity<StudyGroupResponseDTO> joinGroup(
         @PathVariable @Positive Long id,
@@ -119,6 +127,7 @@ public class StudyGroupController {
         return ResponseEntity.status(HttpStatus.CREATED).body(updated);
     }
 
+    // sai do grupo de estudo
     @DeleteMapping("/{id}/members")
     public ResponseEntity<StudyGroupResponseDTO> leaveGroup(
         @PathVariable @Positive Long id,

@@ -48,9 +48,11 @@ public class AuthService {
         HttpServletRequest request,
         HttpServletResponse response
     ) {
+        // impede email duplicado
         if (studentRepository.existsByEmail(dto.email())) {
             throw new ConflictException("Email já cadastrado");
         }
+        // impede matrícula duplicada
         if (studentRepository.existsByRegistration(dto.registration())) {
             throw new ConflictException("Matrícula já cadastrada");
         }
@@ -59,12 +61,14 @@ public class AuthService {
         student.setRegistration(dto.registration());
         student.setName(dto.name());
         student.setEmail(dto.email());
+        // criptografa senha do aluno
         student.setPasswordHash(passwordEncoder.encode(dto.password()));
         student.setCourse(dto.course());
         student.setSemester(dto.semester());
 
         Student saved = studentRepository.save(student);
 
+        // autentica e inicia sessão
         authenticateAndSaveSession(dto.email(), dto.password(), request, response);
 
         return new AuthResponseDTO(toSummary(saved));
@@ -75,6 +79,7 @@ public class AuthService {
         HttpServletRequest request,
         HttpServletResponse response
     ) {
+        // autentica credenciais e salva sessão
         StudentUserDetails user = authenticateAndSaveSession(
             dto.email(),
             dto.password(),
@@ -89,10 +94,12 @@ public class AuthService {
     }
 
     public AuthResponseDTO me(StudentUserDetails user) {
+        // exige sessão autenticada
         if (user == null) {
             throw new UnauthorizedException("Sessão não autenticada");
         }
 
+        // ignora conta excluída
         Student student = studentRepository.findById(user.getId())
             .filter(s -> s.getDeletedAt() == null)
             .orElseThrow(() -> new UnauthorizedException("Usuário não encontrado"));
@@ -111,6 +118,7 @@ public class AuthService {
                 new UsernamePasswordAuthenticationToken(email, rawPassword)
             );
 
+            // salva contexto de segurança na sessão
             SecurityContext context = SecurityContextHolder.createEmptyContext();
             context.setAuthentication(authentication);
             SecurityContextHolder.setContext(context);

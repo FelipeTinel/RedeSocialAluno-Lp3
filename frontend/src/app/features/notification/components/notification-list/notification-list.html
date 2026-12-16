@@ -1,5 +1,6 @@
 <main class="min-h-screen px-4 py-6 sm:px-6 lg:px-8">
   <section class="mx-auto max-w-3xl space-y-5" aria-labelledby="notifications-title">
+    <!-- Cabeçalho de notificações -->
     <header
       class="flex flex-wrap items-center justify-between gap-3 rounded-[1.75rem] bg-white p-5 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.14)] sm:p-6"
     >
@@ -16,6 +17,7 @@
       </div>
 
       @if (unreadCount() > 0) {
+        <!-- Botão marcar todas como lidas -->
         <button
           type="button"
           (click)="markAllAsRead()"
@@ -26,7 +28,7 @@
       }
     </header>
 
-    <!-- Erro -->
+    <!-- Mensagem de erro -->
     @if (errorMessage()) {
       <div
         class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
@@ -46,6 +48,7 @@
         Você ainda não possui notificações.
       </div>
     } @else {
+      <!-- Lista de notificações -->
       <ul class="space-y-2.5">
         @for (item of notifications(); track item.id) {
           <li

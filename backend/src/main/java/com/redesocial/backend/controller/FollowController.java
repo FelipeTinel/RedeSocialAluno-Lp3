@@ -26,6 +26,7 @@ public class FollowController {
         this.followService = followService;
     }
 
+    // segue outro estudante
     @PostMapping
     public ResponseEntity<Void> follow(
         @PathVariable @Positive Long targetId,
@@ -35,6 +36,7 @@ public class FollowController {
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
+    // deixa de seguir estudante
     @DeleteMapping
     public ResponseEntity<Void> unfollow(
         @PathVariable @Positive Long targetId,

@@ -28,6 +28,7 @@ export class HomePage implements OnInit {
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly successMessage = signal<string | null>(null);
 
+  // validações da nova postagem
   protected readonly createForm = this.fb.nonNullable.group({
     content: ['', [Validators.required, nonBlankValidator, Validators.maxLength(500)]],
     imageUrl: ['', [Validators.maxLength(500), Validators.pattern(OPTIONAL_HTTP_URL_PATTERN)]],
@@ -37,6 +38,7 @@ export class HomePage implements OnInit {
     this.loadPosts();
   }
 
+  // carrega postagens do feed
   protected loadPosts(): void {
     this.errorMessage.set(null);
     this.isLoading.set(true);
@@ -54,7 +56,9 @@ export class HomePage implements OnInit {
       });
   }
 
+  // publica nova postagem
   protected createPost(): void {
+    // bloqueia envio com formulário inválido
     if (this.createForm.invalid || this.isCreating()) {
       this.createForm.markAllAsTouched();
       return;
@@ -87,12 +91,14 @@ export class HomePage implements OnInit {
       });
   }
 
+  // atualiza postagem na lista
   protected onPostUpdated(updated: PostResponseDTO): void {
     this.posts.update((posts) =>
       posts.map((post) => (post.id === updated.id ? updated : post))
     );
   }
 
+  // remove postagem da lista
   protected onPostDeleted(postId: number): void {
     this.posts.update((posts) => posts.filter((post) => post.id !== postId));
   }

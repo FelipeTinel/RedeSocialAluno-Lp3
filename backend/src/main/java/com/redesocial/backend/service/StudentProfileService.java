@@ -21,11 +21,13 @@ public class StudentProfileService {
 
     @Transactional(readOnly = true)
     public StudentProfileResponseDTO getProfile(Long studentId, Long viewerId) {
+        // valida aluno ativo
         Student s = studentRepo.findById(studentId)
             .filter(x -> x.getDeletedAt() == null)
             .orElseThrow(() -> new StudentNotFoundException("Aluno não encontrado"));
 
         boolean own = viewerId != null && s.getId().equals(viewerId);
+        // verifica se já segue
         boolean following = viewerId != null && !own
             && followRepo.existsByFollowerIdAndFollowedId(viewerId, studentId);
 
@@ -33,7 +35,7 @@ public class StudentProfileService {
             s.getId(),
             s.getRegistration(),
             s.getName(),
-            own ? s.getEmail() : null, // e-mail só aparece no próprio perfil
+            own ? s.getEmail() : null, // oculta email de terceiros
             s.getCourse(),
             s.getSemester(),
             s.getAvatarUrl(),

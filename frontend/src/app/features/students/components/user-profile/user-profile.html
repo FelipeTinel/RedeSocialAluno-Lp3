@@ -3,6 +3,7 @@
     class="w-full max-w-3xl overflow-hidden rounded-[2rem] bg-white p-3 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.22)] sm:p-4"
     aria-labelledby="profile-name"
   >
+    <!-- Botão de voltar -->
     <button
       type="button"
       (click)="goBack()"
@@ -10,6 +11,7 @@
     >
       ← Voltar
     </button>
+    <!-- Banner do perfil -->
     <div
       class="h-32 w-full rounded-[1.5rem] bg-[#160b8a] transition-colors sm:h-36"
       [style.backgroundColor]="profile()?.bannerColor || '#160b8a'"
@@ -23,6 +25,7 @@
 
     <div class="px-5 pb-6 pt-4 sm:px-8 sm:pb-8">
       @if (profile(); as currentProfile) {
+        <!-- Cabeçalho do perfil -->
         <header class="-mt-14 flex flex-col gap-4 sm:-mt-16 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
           <div class="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:gap-5">
             @if (currentProfile.avatarUrl) {
@@ -61,6 +64,7 @@
           </div>
 
         @if (currentProfile.isMe) {
+          <!-- Botão de editar perfil -->
           <button
             type="button"
             (click)="onEditClick()"
@@ -69,6 +73,7 @@
             Editar perfil
           </button>
         } @else {
+          <!-- Botão de seguir -->
           <app-user-interaction
             class="self-start sm:self-end"
             [isFollowing]="currentProfile.isFollowing"
@@ -79,6 +84,7 @@
         }
         </header>
 
+        <!-- Mensagem de erro -->
         @if (error()) {
           <div
             class="mt-5 flex items-start justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
@@ -95,6 +101,7 @@
             </button>
           </div>
         }
+        <!-- Mensagem de sucesso -->
         @if (feedbackMessage()) {
           <div
             class="mt-5 flex items-start justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
@@ -112,10 +119,12 @@
           </div>
         }
 
+        <!-- Biografia do aluno -->
         <p class="profile-bio mt-5 break-words rounded-xl border border-slate-100 bg-[#f4f3ff]/60 px-4 py-3 text-sm leading-relaxed text-slate-600">
           {{ currentProfile.bio || 'Nenhuma biografia adicionada ainda.' }}
         </p>
 
+        <!-- Informações acadêmicas -->
         <ul
           class="mt-4 flex flex-wrap gap-2.5"
           aria-label="Informações acadêmicas"
@@ -128,6 +137,7 @@
           </li>
         </ul>
 
+        <!-- Estatísticas de seguidores -->
         <dl
           class="profile-stats mt-6 grid grid-cols-2 gap-3.5 border-t border-slate-200/80 pt-5"
           aria-label="Estatísticas do perfil"

@@ -14,6 +14,7 @@ export class UserInteraction {
 
   protected readonly showUnfollowModal = signal(false);
 
+  // fecha modal com tecla Escape
   @HostListener('document:keydown.escape')
   protected onEscape(): void {
     if (this.showUnfollowModal() && !this.disabled()) {
@@ -21,6 +22,7 @@ export class UserInteraction {
     }
   }
 
+  // segue ou abre modal unfollow
   protected onMainButtonClick(): void {
     if (this.disabled()) {
       return;
@@ -34,11 +36,13 @@ export class UserInteraction {
     this.showUnfollowModal.set(true);
   }
 
+  // confirma deixar de seguir
   protected confirmUnfollow(): void {
     this.showUnfollowModal.set(false);
     this.followToggle.emit(false);
   }
 
+  // cancela deixar de seguir
   protected cancelUnfollow(): void {
     this.showUnfollowModal.set(false);
   }

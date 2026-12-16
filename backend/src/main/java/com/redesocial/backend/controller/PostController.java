@@ -36,6 +36,7 @@ public class PostController {
         this.postService = postService;
     }
 
+    // lista postagens paginadas
     @GetMapping
     public ResponseEntity<Page<PostResponseDTO>> list(
         @RequestParam(required = false) @Positive Long authorId,
@@ -52,6 +53,7 @@ public class PostController {
         return ResponseEntity.ok(posts);
     }
 
+    // busca postagem por id
     @GetMapping("/{id}")
     public ResponseEntity<PostResponseDTO> findById(
         @PathVariable @Positive Long id,
@@ -61,6 +63,7 @@ public class PostController {
         return ResponseEntity.ok(postService.findById(id, currentStudentId));
     }
 
+    // cria nova postagem
     @PostMapping
     public ResponseEntity<PostResponseDTO> create(
         @AuthenticationPrincipal StudentUserDetails user,
@@ -70,6 +73,7 @@ public class PostController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
+    // atualiza postagem existente
     @PutMapping("/{id}")
     public ResponseEntity<PostResponseDTO> update(
         @PathVariable @Positive Long id,
@@ -80,6 +84,7 @@ public class PostController {
         return ResponseEntity.ok(updated);
     }
 
+    // exclui postagem
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(
         @PathVariable @Positive Long id,

@@ -33,6 +33,7 @@ export class StudentList implements OnInit {
     this.loadStudents(0);
   }
 
+  // carrega lista paginada de alunos
   loadStudents(targetPage = 0): void {
     this.errorMessage.set(null);
     this.isLoading.set(true);
@@ -56,15 +57,18 @@ export class StudentList implements OnInit {
       });
   }
 
+  // executa busca por termo
   onSearch(): void {
     this.loadStudents(0);
   }
 
+  // limpa filtro de busca
   clearSearch(): void {
     this.searchForm.reset({ searchTerm: '' });
     this.loadStudents(0);
   }
 
+  // valida e troca de página
   goToPage(targetPage: number): void {
     if (targetPage < 0 || targetPage >= this.totalPages() || this.isLoading()) {
       return;

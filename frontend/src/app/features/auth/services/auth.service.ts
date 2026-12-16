@@ -21,18 +21,21 @@ export class AuthService {
   readonly currentStudent = this.studentSignal.asReadonly();
   readonly isAuthenticated = computed(() => Boolean(this.studentSignal()));
 
+  // autentica e salva sessão
   login(credentials: LoginRequestDTO): Observable<AuthResponseDTO> {
     return this.http
       .post<AuthResponseDTO>(`${this.baseUrl}/login`, credentials)
       .pipe(tap((response) => this.persistSession(response)));
   }
 
+  // cadastra aluno e salva sessão
   register(payload: RegisterRequestDTO): Observable<AuthResponseDTO> {
     return this.http
       .post<AuthResponseDTO>(`${this.baseUrl}/register`, payload)
       .pipe(tap((response) => this.persistSession(response)));
   }
 
+  // valida sessão ativa no backend
   checkSession(): Observable<AuthResponseDTO | null> {
     return this.http.get<AuthResponseDTO>(`${this.baseUrl}/me`).pipe(
       tap((response) => this.persistSession(response)),
@@ -43,22 +46,26 @@ export class AuthService {
     );
   }
 
+  // encerra sessão no backend
   logout(): Observable<void> {
     return this.http
       .post<void>(`${this.baseUrl}/logout`, {})
       .pipe(finalize(() => this.clearSession()));
   }
 
+  // remove dados da sessão local
   clearSession(): void {
     localStorage.removeItem(STUDENT_KEY);
     this.studentSignal.set(null);
   }
 
+  // salva aluno no localStorage
   private persistSession(response: AuthResponseDTO): void {
     localStorage.setItem(STUDENT_KEY, JSON.stringify(response.student));
     this.studentSignal.set(response.student);
   }
 
+  // recupera aluno salvo localmente
   private readStoredStudent(): StudentSummaryDTO | null {
     const raw = localStorage.getItem(STUDENT_KEY);
     if (!raw) {

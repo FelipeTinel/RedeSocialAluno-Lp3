@@ -31,6 +31,7 @@ export class NotificationList implements OnInit{
   ngOnInit(): void {
     this.loadNotifications(0);
 
+    // recebe notificações em tempo real
     this.notificationService.notifications$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((incoming) => {
@@ -41,6 +42,7 @@ export class NotificationList implements OnInit{
       });
   }
 
+  // carrega lista paginada de notificações
   loadNotifications(targetPage = 0): void {
     this.isLoading.set(true);
     this.errorMessage.set(null);
@@ -62,6 +64,7 @@ export class NotificationList implements OnInit{
       });
   }
 
+  // abre notificação e navega
   openNotification(item: NotificationResponseDTO): void {
     this.markAsRead(item);
     if (item.postID) {
@@ -71,6 +74,7 @@ export class NotificationList implements OnInit{
     }
   }
 
+  // marca notificação como lida
   markAsRead(item: NotificationResponseDTO): void {
     if (item.read) {
       return;
@@ -85,6 +89,7 @@ export class NotificationList implements OnInit{
     });
   }
 
+  // marca todas como lidas
   markAllAsRead(): void {
     if (this.unreadCount() === 0) {
       return;
@@ -99,6 +104,7 @@ export class NotificationList implements OnInit{
     });
   }
 
+  // texto da ação da notificação
   actionLabel(type: NotificationResponseDTO['type']): string {
     return type === 'LIKE' ? 'curtiu sua postagem' : 'comentou na sua postagem';
   }

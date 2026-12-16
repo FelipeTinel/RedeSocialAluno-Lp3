@@ -1,5 +1,6 @@
 <main class="min-h-screen px-4 py-6 sm:px-6 lg:px-8">
   <section class="mx-auto max-w-2xl space-y-4">
+    <!-- Link voltar ao feed -->
     <a routerLink="/" class="inline-block text-sm font-semibold text-[#513cff] hover:underline">
       ← Voltar para o feed
     </a>
@@ -9,10 +10,12 @@
         Carregando postagem...
       </p>
     } @else if (errorMessage()) {
+      <!-- Mensagem de erro -->
       <p class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
         {{ errorMessage() }}
       </p>
     } @else if (post(); as currentPost) {
+      <!-- Detalhe da postagem -->
       <app-post-card
         [post]="currentPost"
         [initiallyOpenComments]="openComments()"

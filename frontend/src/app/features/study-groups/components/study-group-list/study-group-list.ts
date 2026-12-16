@@ -35,6 +35,7 @@ export class StudyGroupList implements OnInit {
     this.loadGroups();
   }
 
+  // carrega grupos com filtro
   loadGroups(): void {
     this.errorMessage.set(null);
     this.isLoading.set(true);
@@ -52,16 +53,20 @@ export class StudyGroupList implements OnInit {
       });
   }
 
+  // limpa filtro de disciplina
   clearFilter(): void {
     this.subjectControl.setValue('');
     this.loadGroups();
   }
 
+  // verifica se é o criador
   isCreator(group: StudyGroupResponseDTO): boolean {
     return this.currentStudent()?.id === group.creator.id;
   }
 
+  // entra ou sai do grupo
   toggleMembership(group: StudyGroupResponseDTO): void {
+    // exige autenticação para participar
     if (!this.isAuthenticated()) {
       this.errorMessage.set('Faça login para participar de um grupo de estudo.');
       return;

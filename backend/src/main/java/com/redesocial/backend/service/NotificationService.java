@@ -48,6 +48,7 @@ public class NotificationService {
         Long postId,
         NotificationType type
     ) {
+        // ignora autonotificação
         if (recipientId.equals(actorId)) {
             return null;
         }
@@ -67,6 +68,7 @@ public class NotificationService {
 
         Notification saved = notificationRepository.save(notification);
         NotificationResponseDTO dto = toResponseDTO(saved);
+        // envia notificação via WebSocket
         notificationWebSocketHandler.sendToStudent(recipientId, dto);
         return dto;
     }
@@ -85,10 +87,12 @@ public class NotificationService {
 
     @Transactional
     public void markAsRead(Long notificationId, Long studentId) {
+        // valida notificação do destinatário
         Notification notification = notificationRepository
             .findByIdAndRecipientId(notificationId, studentId)
             .orElseThrow(() -> new ResourceNotFoundException("Notificação não encontrada"));
 
+        // marca como lida uma vez
         if (!notification.isRead()) {
             notification.setRead(true);
             notification.setReadAt(LocalDateTime.now());
@@ -98,6 +102,7 @@ public class NotificationService {
 
     @Transactional
     public int markAllAsRead(Long studentId) {
+        // marca todas como lidas
         return notificationRepository.markAllAsReadByRecipientId(studentId, LocalDateTime.now());
     }
 
@@ -119,6 +124,7 @@ public class NotificationService {
             return null;
         }
         String trimmed = content.trim();
+        // limita prévia da postagem
         if (trimmed.length() <= POST_PREVIEW_MAX_LENGTH) {
             return trimmed;
         }

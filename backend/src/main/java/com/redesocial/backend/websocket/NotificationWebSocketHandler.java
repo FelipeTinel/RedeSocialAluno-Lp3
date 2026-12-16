@@ -29,6 +29,7 @@ public class NotificationWebSocketHandler extends TextWebSocketHandler {
         this.objectMapper = objectMapper;
     }
 
+    // registra sessão de notificações
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
         Long studentId = WebSocketAuthHelper.resolveStudentId(session);
@@ -39,6 +40,7 @@ public class NotificationWebSocketHandler extends TextWebSocketHandler {
         }
     }
 
+    // remove sessão de notificações
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
         Long studentId = WebSocketAuthHelper.resolveStudentId(session);
@@ -47,6 +49,7 @@ public class NotificationWebSocketHandler extends TextWebSocketHandler {
         }
     }
 
+    // envia notificação em tempo real
     public void sendToStudent(Long recipientId, NotificationResponseDTO notification) {
         Set<WebSocketSession> sessions = sessionsByUserId.get(recipientId);
         if (sessions == null || sessions.isEmpty()) {

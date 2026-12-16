@@ -43,6 +43,7 @@ public class StudyGroupMessageService {
     public List<StudyGroupMessageResponseDTO> listByGroup(Long groupId, Long currentStudentId) {
         findGroupOrThrow(groupId);
 
+        // exige ser membro do grupo
         if (!studyGroupRepository.existsByIdAndMembersId(groupId, currentStudentId)) {
             throw new ForbiddenActionException("Apenas membros podem visualizar o chat deste grupo");
         }
@@ -56,10 +57,12 @@ public class StudyGroupMessageService {
     @Transactional
     public StudyGroupMessageResponseDTO sendMessage(Long groupId, Long senderId, StudyGroupMessageRequestDTO dto) {
         StudyGroup group = findGroupOrThrow(groupId);
+        // valida remetente ativo
         Student sender = studentRepository.findById(senderId)
             .filter(student -> student.getDeletedAt() == null)
             .orElseThrow(StudentNotFoundException::new);
 
+        // exige ser membro do grupo
         if (!studyGroupRepository.existsByIdAndMembersId(groupId, senderId)) {
             throw new ForbiddenActionException("Apenas membros podem enviar mensagens neste grupo");
         }
@@ -76,6 +79,7 @@ public class StudyGroupMessageService {
             .map(Student::getId)
             .toList();
 
+        // envia mensagem via WebSocket
         chatWebSocketHandler.broadcastToGroupMembers(
             memberIds,
             StudyGroupChatEventDTO.created(response)
@@ -89,6 +93,7 @@ public class StudyGroupMessageService {
         StudyGroupMessage message = messageRepository.findById(messageId)
             .orElseThrow(() -> new ResourceNotFoundException("Mensagem não encontrada"));
 
+        // valida vínculo com o grupo
         if (!message.getStudyGroup().getId().equals(groupId)) {
             throw new ResourceNotFoundException("Mensagem não encontrada neste grupo");
         }
@@ -96,6 +101,7 @@ public class StudyGroupMessageService {
         boolean isSender = message.getSender().getId().equals(currentStudentId);
         boolean isGroupCreator = message.getStudyGroup().getCreator().getId().equals(currentStudentId);
 
+        // exige ser autor ou criador
         if (!isSender && !isGroupCreator) {
             throw new ForbiddenActionException(
                 "Apenas o autor da mensagem ou o criador do grupo pode excluir esta mensagem"
@@ -108,6 +114,7 @@ public class StudyGroupMessageService {
 
         messageRepository.delete(message);
 
+        // notifica exclusão via WebSocket
         chatWebSocketHandler.broadcastToGroupMembers(
             memberIds,
             StudyGroupChatEventDTO.deleted(groupId, messageId)
