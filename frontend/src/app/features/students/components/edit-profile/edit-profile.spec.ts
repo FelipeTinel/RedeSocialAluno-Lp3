@@ -5,6 +5,7 @@ import type { StudentProfileResponseDTO } from '../../dtos/student-profile.dto';
 
 const mockProfile: StudentProfileResponseDTO = {
   id: 1,
+  registration: '202610001',
   name: 'Alex Santos',
   email: 'alex@example.com',
   course: 'Sistemas de Informação',
@@ -15,6 +16,7 @@ const mockProfile: StudentProfileResponseDTO = {
   followersCount: 128,
   followingCount: 84,
   isFollowing: false,
+  isMe: true,
 };
 
 describe('EditProfile', () => {
@@ -44,10 +46,12 @@ describe('EditProfile', () => {
     const semesterInput = element.querySelector('#student-semester') as HTMLInputElement | null;
     const bioTextarea = element.querySelector('#profile-bio') as HTMLTextAreaElement | null;
 
+    const registrationInput = element.querySelector('#student-registration') as HTMLInputElement | null;
+
     expect(courseInput?.value).toBe('Sistemas de Informação');
     expect(semesterInput?.value).toBe('4');
     expect(bioTextarea?.value).toBe('Estudante de tecnologia.');
-    expect(element.querySelector('#student-registration')).toBeNull();
+    expect(registrationInput?.value).toBe('202610001');
   });
 
   it('should display validation error when course is blank', () => {

@@ -174,11 +174,99 @@
         </div>
       </fieldset>
 
-      <!-- Edição dos dados do curso -->
+      <!-- Edição dos dados pessoais e do curso -->
       <fieldset class="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
         <legend class="px-2 text-sm font-bold text-slate-900">
-          2. Dados do curso
+          2. Dados pessoais e do curso
         </legend>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              for="student-name"
+              class="block text-xs font-semibold text-slate-700"
+            >
+              Nome completo
+            </label>
+            <input
+              id="student-name"
+              type="text"
+              formControlName="name"
+              placeholder="Ex.: Ana Souza"
+              class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#4f46e5]"
+            />
+            @if (
+              form.controls.name.invalid &&
+              (form.controls.name.touched || form.controls.name.dirty)
+            ) {
+              @if (form.controls.name.hasError('required') || form.controls.name.hasError('blank')) {
+                <p class="mt-1 text-xs text-red-600" role="alert">Informe o seu nome.</p>
+              } @else if (form.controls.name.hasError('maxlength')) {
+                <p class="mt-1 text-xs text-red-600" role="alert">
+                  O nome deve ter no máximo 120 caracteres.
+                </p>
+              }
+            }
+          </div>
+
+          <div>
+            <label
+              for="student-registration"
+              class="block text-xs font-semibold text-slate-700"
+            >
+              Matrícula
+            </label>
+            <input
+              id="student-registration"
+              type="text"
+              formControlName="registration"
+              placeholder="Ex.: 202610001"
+              class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#4f46e5]"
+            />
+            @if (
+              form.controls.registration.invalid &&
+              (form.controls.registration.touched || form.controls.registration.dirty)
+            ) {
+              @if (form.controls.registration.hasError('required') || form.controls.registration.hasError('blank')) {
+                <p class="mt-1 text-xs text-red-600" role="alert">Informe a sua matrícula.</p>
+              } @else if (form.controls.registration.hasError('maxlength')) {
+                <p class="mt-1 text-xs text-red-600" role="alert">
+                  A matrícula deve ter no máximo 120 caracteres.
+                </p>
+              }
+            }
+          </div>
+        </div>
+
+        <div>
+          <label
+            for="student-email"
+            class="block text-xs font-semibold text-slate-700"
+          >
+            E-mail institucional
+          </label>
+          <input
+            id="student-email"
+            type="email"
+            formControlName="email"
+            placeholder="Ex.: ana.souza@uneb.br"
+            class="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#4f46e5]"
+          />
+          @if (
+            form.controls.email.invalid &&
+            (form.controls.email.touched || form.controls.email.dirty)
+          ) {
+            @if (form.controls.email.hasError('required') || form.controls.email.hasError('blank')) {
+              <p class="mt-1 text-xs text-red-600" role="alert">Informe o seu e-mail.</p>
+            } @else if (form.controls.email.hasError('email')) {
+              <p class="mt-1 text-xs text-red-600" role="alert">Informe um e-mail válido.</p>
+            } @else if (form.controls.email.hasError('maxlength')) {
+              <p class="mt-1 text-xs text-red-600" role="alert">
+                O e-mail deve ter no máximo 160 caracteres.
+              </p>
+            }
+          }
+        </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-[1.6fr_0.7fr]">
           <div>
@@ -247,10 +335,10 @@
         </button>
         <button
           type="submit"
-          [disabled]="form.invalid"
+          [disabled]="form.invalid || isSubmitting() || isLoading()"
           class="rounded-xl bg-gradient-to-r from-[#4f46e5] to-[#513cff] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-8px_rgba(79,70,229,0.6)] transition hover:brightness-105 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Salvar alterações
+          {{ isSubmitting() ? 'Salvando...' : 'Salvar alterações' }}
         </button>
       </div>
     </form>
@@ -283,9 +371,10 @@
           <button
             type="button"
             (click)="confirmDeleteProfile()"
-            class="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-700 cursor-pointer sm:text-sm"
+            [disabled]="isDeleting()"
+            class="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-rose-700 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm"
           >
-            Confirmar exclusão
+            {{ isDeleting() ? 'Excluindo...' : 'Confirmar exclusão' }}
           </button>
           <button
             type="button"

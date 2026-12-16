@@ -1,9 +1,15 @@
-import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { nonBlankValidator } from '../../../../shared/utils/form-validators.util';
 import { AuthService } from '../../../auth/services/auth.service';
-import type { StudentProfileResponseDTO } from '../../dtos/student-profile.dto';
+import type {
+  StudentProfileResponseDTO,
+  StudentUpdateRequestDTO,
+} from '../../dtos/student-profile.dto';
+import { StudentService } from '../../services/student.service';
+import { extractApiErrorMessage } from '../../../../shared/utils/http-error.util';
+import { finalize } from 'rxjs';
 
 export interface EditProfilePayload {
   id?: number;
@@ -23,9 +29,10 @@ const OPTIONAL_HTTP_URL_PATTERN = /^(\s*|https?:\/\/.+)$/i;
   imports: [ReactiveFormsModule],
   templateUrl: './edit-profile.html',
 })
-export class EditProfile {
+export class EditProfile implements OnInit{
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
+  private readonly studentService = inject(StudentService);
   private readonly authService = inject(AuthService);
 
   profile = input<StudentProfileResponseDTO | undefined>(undefined);
@@ -35,6 +42,10 @@ export class EditProfile {
     const inputProfile = this.profile();
     if (inputProfile) {
       return inputProfile;
+    }
+
+    if(this.loadedProfile()){
+      return this.loadedProfile();
     }
 
     const currentStudent = this.authService.currentStudent();
@@ -59,11 +70,17 @@ export class EditProfile {
   dismissError = output<void>();
   editProfile = output<void>();
 
+  protected readonly loadedProfile = signal<StudentProfileResponseDTO | null>(null);
+  protected readonly isLoading = signal(false);
+  protected readonly isSubmitting = signal(false);
+  protected readonly isDeleting = signal(false);
+  protected readonly apiError = signal<string | null>(null);
+
   protected readonly confirmDelete = signal(false);
   protected readonly validationError = signal<string | null>(null);
 
   protected readonly displayError = computed(
-    () => this.validationError() || this.errorMessage()
+    () => this.validationError() || this.apiError() || this.errorMessage()
   );
 
   readonly form = this.fb.nonNullable.group({
@@ -72,6 +89,9 @@ export class EditProfile {
     bio: ['', [Validators.maxLength(500)]],
     course: ['', [Validators.required, nonBlankValidator, Validators.maxLength(120)]],
     semester: [1, [Validators.required, Validators.min(1), Validators.max(20)]],
+    email: ['', [Validators.required, nonBlankValidator, Validators.email, Validators.maxLength(160)]],
+    name: ['', [Validators.required, nonBlankValidator, Validators.maxLength(120)]],
+    registration: ['', [Validators.required, nonBlankValidator, Validators.maxLength(120)]],
   });
 
   constructor() {
@@ -87,9 +107,30 @@ export class EditProfile {
         bio: current.bio ?? '',
         course: current.course ?? '',
         semester: current.semester ?? 1,
+        email: current.email ?? '',
+        name: current.name ?? '',
+        registration: current.registration ?? ''
       });
       this.validationError.set(null);
     });
+  }
+
+  public ngOnInit(): void {
+    if (!this.profile()) {
+      this.isLoading.set(true);
+      this.apiError.set(null);
+      this.studentService
+        .getMe()
+        .pipe(finalize(() => this.isLoading.set(false)))
+        .subscribe({
+          next: (response) => {
+            this.loadedProfile.set(response);
+          },
+          error: (err) => {
+            this.apiError.set(extractApiErrorMessage(err, 'Não foi possível carregar o perfil.'));
+          },
+        });
+    }
   }
 
   protected onBackClick(): void {
@@ -98,32 +139,67 @@ export class EditProfile {
   }
 
   protected onDismissError(): void {
+    this.apiError.set(null);
     this.validationError.set(null);
     this.dismissError.emit();
   }
 
   protected onSave(): void {
-    if (this.form.invalid) {
+    if (this.form.invalid || this.isSubmitting()) {
       this.form.markAllAsTouched();
       this.validationError.set('Corrija os campos destacados antes de salvar o perfil.');
       return;
     }
 
+    const id = this.resolvedProfile()?.id;
+    if (!id) {
+      this.apiError.set('Não foi possível identificar o aluno logado.');
+      return;
+    }
+
     this.validationError.set(null);
+    this.apiError.set(null);
     const raw = this.form.getRawValue();
 
     this.saveProfile.emit({
-      id: this.resolvedProfile()?.id,
+      id,
       avatarUrl: raw.avatarUrl.trim(),
       bannerColor: raw.bannerColor.trim() || DEFAULT_BANNER_COLOR,
       bio: raw.bio.trim(),
       course: raw.course.trim(),
       semester: Number(raw.semester),
     });
+
+    const payload: StudentUpdateRequestDTO = {
+      name: raw.name.trim(),
+      email: raw.email.trim(),
+      registration: raw.registration.trim(),
+      course: raw.course.trim(),
+      semester: Number(raw.semester),
+      bio: raw.bio.trim() || null,
+      avatarUrl: raw.avatarUrl.trim() || null,
+      bannerColor: raw.bannerColor.trim() || DEFAULT_BANNER_COLOR,
+    };
+
+    this.isSubmitting.set(true);
+    this.studentService
+      .update(id, payload)
+      .pipe(finalize(() => this.isSubmitting.set(false)))
+      .subscribe({
+        next: (updated) => {
+          this.loadedProfile.set(updated);
+          this.authService.checkSession().subscribe();
+          void this.router.navigate(['/user-profile']);
+        },
+        error: (err) => {
+          this.apiError.set(extractApiErrorMessage(err, 'Não foi possível salvar o perfil.'));
+        },
+      });
   }
 
   protected onCancel(): void {
     this.cancelEdit.emit();
+    void this.router.navigate(['/user-profile']);
   }
 
   protected requestDelete(): void {
@@ -135,6 +211,27 @@ export class EditProfile {
   }
 
   protected confirmDeleteProfile(): void {
-    this.deleteProfile.emit(this.resolvedProfile()?.id);
+    const id = this.resolvedProfile()?.id;
+    if (!id || this.isDeleting()) {
+      return;
+    }
+
+    this.deleteProfile.emit(id);
+    this.apiError.set(null);
+    this.isDeleting.set(true);
+
+    this.studentService
+      .delete(id)
+      .pipe(finalize(() => this.isDeleting.set(false)))
+      .subscribe({
+        next: () => {
+          this.authService.clearSession();
+          void this.router.navigate(['/login']);
+        },
+        error: (err) => {
+          this.confirmDelete.set(false);
+          this.apiError.set(extractApiErrorMessage(err, 'Não foi possível excluir o perfil.'));
+        },
+      });
   }
 }

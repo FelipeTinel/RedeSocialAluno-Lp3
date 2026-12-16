@@ -6,6 +6,7 @@ public record StudentSummaryDTO(
     String email,
     String course,
     Integer semester,
-    String avatarUrl
+    String avatarUrl,
+    String bannerColor
 ) {
 }

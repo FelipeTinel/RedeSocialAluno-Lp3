@@ -180,7 +180,8 @@ public class StudyGroupService {
             student.getEmail(),
             student.getCourse(),
             student.getSemester(),
-            student.getAvatarUrl()
+            student.getAvatarUrl(),
+            student.getBannerColor()
         );
     }
 

@@ -79,6 +79,16 @@
               >
                 {{ currentProfile.name }}
               </h1>
+              @if (currentProfile.registration) {
+                <p class="mt-1 text-xs font-medium text-slate-500">
+                  Matrícula: {{ currentProfile.registration }}
+                </p>
+              }
+              @if (currentProfile.email) {
+                <p class="mt-0.5 truncate text-xs text-slate-500">
+                  {{ currentProfile.email }}
+                </p>
+              }
             </div>
           </div>
 
