@@ -59,7 +59,7 @@ describe('UserProfile', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render the loaded profile including registration and stats', () => {
+  it('should render the loaded profile without exposing private data', () => {
     const element = fixture.nativeElement as HTMLElement;
 
     expect(element.querySelector('h1')?.textContent).toContain('Alex Santos');
@@ -68,6 +68,7 @@ describe('UserProfile', () => {
     );
     expect(element.querySelector('.profile-stats')?.textContent).toContain('128');
     expect(element.querySelector('.profile-stats')?.textContent).toContain('84');
-    expect(element.textContent).toContain('Matrícula: 202610001');
+    expect(element.textContent).not.toContain('202610001');
+    expect(element.textContent).not.toContain('alex@uneb.br');
   });
 });
