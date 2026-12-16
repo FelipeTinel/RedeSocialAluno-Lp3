@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   NavigationEnd,
@@ -10,6 +10,7 @@ import {
 import { filter, finalize, map, startWith } from 'rxjs';
 import { AuthService } from './features/auth/services/auth.service';
 import { GlobalErrorService } from './shared/services/global-error.service';
+import { NotificationService } from './features/notification/services/notification.service';
 
 @Component({
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
@@ -21,11 +22,27 @@ export class App {
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly globalErrorService = inject(GlobalErrorService);
+  private readonly notificationService = inject(NotificationService);
 
   protected readonly globalErrorMessage = this.globalErrorService.message;
   protected readonly currentStudent = this.authService.currentStudent;
   protected readonly isAuthenticated = this.authService.isAuthenticated;
+  protected readonly unreadNotificationsCount = this.notificationService.unreadCount;
   protected readonly isLoggingOut = signal(false);
+
+  constructor() {
+    effect(() => {
+      if (this.isAuthenticated()) {
+        this.notificationService.connect();
+        this.notificationService.getUnreadCount().subscribe({
+          error: () => {
+          },
+        });
+      } else {
+        this.notificationService.disconnect();
+      }
+    });
+  }
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(

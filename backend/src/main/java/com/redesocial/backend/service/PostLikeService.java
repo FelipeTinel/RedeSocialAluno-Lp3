@@ -7,6 +7,7 @@ import com.redesocial.backend.dto.post.PostLikeResponseDTO;
 import com.redesocial.backend.exception.ConflictException;
 import com.redesocial.backend.exception.ResourceNotFoundException;
 import com.redesocial.backend.exception.StudentNotFoundException;
+import com.redesocial.backend.model.NotificationType;
 import com.redesocial.backend.model.Post;
 import com.redesocial.backend.model.PostLike;
 import com.redesocial.backend.model.Student;
@@ -20,15 +21,18 @@ public class PostLikeService {
     private final PostLikeRepository postLikeRepository;
     private final PostRepository postRepository;
     private final StudentRepository studentRepository;
+    private final NotificationService notificationService;
 
     public PostLikeService(
         PostLikeRepository postLikeRepository,
         PostRepository postRepository,
-        StudentRepository studentRepository
+        StudentRepository studentRepository,
+        NotificationService notificationService
     ) {
         this.postLikeRepository = postLikeRepository;
         this.postRepository = postRepository;
         this.studentRepository = studentRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -48,6 +52,13 @@ public class PostLikeService {
         like.setPost(post);
         like.setStudent(student);
         postLikeRepository.save(like);
+
+        notificationService.createAndSend(
+            post.getAuthor().getId(), 
+            studentId, 
+            postId,
+            NotificationType.LIKE
+        );
 
         long likesCount = postLikeRepository.countByPostId(postId);
         return new PostLikeResponseDTO(postId, likesCount, true);

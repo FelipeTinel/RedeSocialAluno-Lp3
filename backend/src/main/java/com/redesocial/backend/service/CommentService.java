@@ -12,6 +12,7 @@ import com.redesocial.backend.exception.ForbiddenActionException;
 import com.redesocial.backend.exception.ResourceNotFoundException;
 import com.redesocial.backend.exception.StudentNotFoundException;
 import com.redesocial.backend.model.Comment;
+import com.redesocial.backend.model.NotificationType;
 import com.redesocial.backend.model.Post;
 import com.redesocial.backend.model.Student;
 import com.redesocial.backend.repository.CommentRepository;
@@ -24,15 +25,18 @@ public class CommentService {
     private final CommentRepository commentRepository;
     private final PostRepository postRepository;
     private final StudentRepository studentRepository;
+    private final NotificationService notificationService;
 
     public CommentService(
         CommentRepository commentRepository,
         PostRepository postRepository,
-        StudentRepository studentRepository
+        StudentRepository studentRepository,
+        NotificationService notificationService
     ) {
         this.commentRepository = commentRepository;
         this.postRepository = postRepository;
         this.studentRepository = studentRepository;
+        this.notificationService = notificationService;
     }
 
     @Transactional(readOnly = true)
@@ -60,6 +64,13 @@ public class CommentService {
         comment.setPost(post);
         comment.setAuthor(author);
         comment.setContent(dto.content().trim());
+
+        notificationService.createAndSend(
+            post.getAuthor().getId(),
+            authorId,
+            postId,
+            NotificationType.COMMENT
+        );
 
         Comment saved = commentRepository.save(comment);
         return toResponse(saved);

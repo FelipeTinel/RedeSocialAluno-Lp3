@@ -49,6 +49,9 @@ public class Notification {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Column()
+    private LocalDateTime readAt;
+
     @PrePersist
     void onCreate() {
         this.createdAt = LocalDateTime.now();
