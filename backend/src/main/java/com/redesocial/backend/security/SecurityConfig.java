@@ -35,7 +35,6 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper objectMapper) throws Exception {
         return http
             .cors(Customizer.withDefaults())
-            // Em dev pode começar desabilitado; em produção com cookies, prefira CookieCsrfTokenRepository
             .csrf(csrf -> csrf.disable())
             .headers(headers ->
                 headers.frameOptions(frame -> frame.sameOrigin())
