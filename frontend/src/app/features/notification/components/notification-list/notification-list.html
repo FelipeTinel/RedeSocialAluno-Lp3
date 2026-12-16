@@ -1,1 +1,132 @@
-<p>notification-list works!</p>
+<main class="min-h-screen px-4 py-6 sm:px-6 lg:px-8">
+  <section class="mx-auto max-w-3xl space-y-5" aria-labelledby="notifications-title">
+    <header
+      class="flex flex-wrap items-center justify-between gap-3 rounded-[1.75rem] bg-white p-5 shadow-[0_25px_70px_-15px_rgba(79,70,229,0.14)] sm:p-6"
+    >
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wider text-[#4f46e5]">
+          Atividade
+        </p>
+        <h1
+          id="notifications-title"
+          class="mt-0.5 text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl"
+        >
+          Notificações
+        </h1>
+      </div>
+
+      @if (unreadCount() > 0) {
+        <button
+          type="button"
+          (click)="markAllAsRead()"
+          class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer sm:text-sm"
+        >
+          Marcar todas como lidas
+        </button>
+      }
+    </header>
+
+    <!-- Erro -->
+    @if (errorMessage()) {
+      <div
+        class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+        role="alert"
+      >
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <!-- Carregando / Lista vazia / Lista -->
+    @if (isLoading()) {
+      <div class="rounded-2xl bg-white p-6 text-center text-sm text-slate-500 shadow-sm">
+        Carregando notificações...
+      </div>
+    } @else if (notifications().length === 0) {
+      <div class="rounded-2xl bg-white p-8 text-center text-sm text-slate-500 shadow-sm">
+        Você ainda não possui notificações.
+      </div>
+    } @else {
+      <ul class="space-y-2.5">
+        @for (item of notifications(); track item.id) {
+          <li
+            (click)="markAsRead(item)"
+            class="flex items-start gap-3 rounded-2xl border p-4 transition cursor-pointer"
+            [class.border-indigo-200]="!item.read"
+            [class.bg-indigo-50/50]="!item.read"
+            [class.border-slate-200]="item.read"
+            [class.bg-white]="item.read"
+          >
+            <!-- Avatar ou iniciais -->
+            @if (item.actorAvatarURL) {
+              <img
+                [src]="item.actorAvatarURL"
+                [alt]="item.actorName"
+                class="h-10 w-10 shrink-0 rounded-full object-cover"
+              />
+            } @else {
+              <div
+                class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-[#4f46e5]"
+              >
+                {{ getInitials(item.actorName) }}
+              </div>
+            }
+
+            <!-- Texto e prévia -->
+            <div class="min-w-0 flex-1">
+              <p class="text-sm text-slate-800">
+                <span class="font-semibold">{{ item.actorName }}</span>
+                {{ actionLabel(item.type) }}
+              </p>
+
+              @if (item.postPreview) {
+                <p class="mt-1 truncate text-xs text-slate-500">
+                  "{{ item.postPreview }}"
+                </p>
+              }
+
+              <span class="mt-1 block text-[11px] text-slate-400">
+                {{ item.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+              </span>
+            </div>
+
+            <!-- Bolinha de não lida -->
+            @if (!item.read) {
+              <span
+                class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[#4f46e5]"
+                aria-label="Não lida"
+              ></span>
+            }
+          </li>
+        }
+      </ul>
+
+      <!-- Paginação -->
+      @if (totalPages() > 1) {
+        <nav
+          class="flex items-center justify-between rounded-2xl bg-white px-4 py-3 text-xs font-semibold text-slate-600 shadow-sm sm:text-sm"
+          aria-label="Paginação de notificações"
+        >
+          <button
+            type="button"
+            [disabled]="page() === 0 || isLoading()"
+            (click)="loadNotifications(page() - 1)"
+            class="rounded-xl border border-slate-200 px-3 py-1.5 transition hover:bg-slate-50 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Anterior
+          </button>
+
+          <span>Página {{ page() + 1 }} de {{ totalPages() }}</span>
+
+          <button
+            type="button"
+            [disabled]="page() + 1 >= totalPages() || isLoading()"
+            (click)="loadNotifications(page() + 1)"
+            class="rounded-xl border border-slate-200 px-3 py-1.5 transition hover:bg-slate-50 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Próxima
+          </button>
+        </nav>
+      }
+    }
+  </section>
+</main>
