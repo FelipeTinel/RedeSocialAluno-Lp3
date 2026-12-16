@@ -169,6 +169,10 @@ describe('PostCard', () => {
     expect(postServiceMock.listComments).toHaveBeenCalledWith(10);
     expect(element.textContent).toContain('Tenho sim, já subo no grupo!');
     expect(element.querySelector('button[aria-label="Ocultar comentários"]')).not.toBeNull();
+    const commentAuthorLink = element.querySelector(
+      'app-post-comments a[href="/students/2"]'
+    ) as HTMLAnchorElement | null;
+    expect(commentAuthorLink).not.toBeNull();
   });
 
   it('deve emitir postDeleted após confirmar a exclusão', async () => {

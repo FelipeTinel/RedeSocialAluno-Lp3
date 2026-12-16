@@ -1,0 +1,24 @@
+<main class="min-h-screen px-4 py-6 sm:px-6 lg:px-8">
+  <section class="mx-auto max-w-2xl space-y-4">
+    <a routerLink="/" class="inline-block text-sm font-semibold text-[#513cff] hover:underline">
+      ← Voltar para o feed
+    </a>
+
+    @if (isLoading()) {
+      <p class="rounded-xl bg-white px-4 py-6 text-center text-sm text-slate-500" role="status">
+        Carregando postagem...
+      </p>
+    } @else if (errorMessage()) {
+      <p class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+        {{ errorMessage() }}
+      </p>
+    } @else if (post(); as currentPost) {
+      <app-post-card
+        [post]="currentPost"
+        [initiallyOpenComments]="openComments()"
+        (postUpdated)="onPostUpdated($event)"
+        (postDeleted)="onPostDeleted()"
+      />
+    }
+  </section>
+</main>

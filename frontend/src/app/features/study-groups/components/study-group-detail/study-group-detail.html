@@ -74,7 +74,14 @@
                 <p class="mt-1.5 break-words text-sm text-slate-600">{{ currentGroup.description }}</p>
               }
               <p class="mt-2.5 text-xs text-slate-500">
-                Criado por {{ currentGroup.creator.name }} · {{ currentGroup.membersCount }}
+                Criado por
+                <a
+                  [routerLink]="['/students', currentGroup.creator.id]"
+                  class="font-medium text-slate-700 hover:text-[#513cff] hover:underline focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  {{ currentGroup.creator.name }}
+                </a>
+                · {{ currentGroup.membersCount }}
                 {{ currentGroup.membersCount === 1 ? 'membro' : 'membros' }}
               </p>
             </div>
@@ -202,7 +209,14 @@
                       [class.text-slate-800]="!isOwnMessage(msg)"
                     >
                       <div class="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-xs">
-                        <span class="font-semibold">{{ msg.sender.name }}</span>
+                        <a
+                          [routerLink]="['/students', msg.sender.id]"
+                          class="font-semibold hover:underline focus:outline-none focus:ring-2"
+                          [class.focus:ring-white/70]="isOwnMessage(msg)"
+                          [class.focus:ring-indigo-500]="!isOwnMessage(msg)"
+                        >
+                          {{ msg.sender.name }}
+                        </a>
                         <span
                           [class.text-indigo-200]="isOwnMessage(msg)"
                           [class.text-slate-500]="!isOwnMessage(msg)"
@@ -337,14 +351,34 @@
             @for (post of posts(); track post.id) {
               <article class="card rounded-3xl bg-white p-6">
                 <div class="flex items-center gap-3">
-                  <div
-                    class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-[#180a9d]"
-                    aria-hidden="true"
-                  >
-                    {{ getInitials(post.author.name) }}
-                  </div>
+                  @if (post.author.avatarUrl) {
+                    <a
+                      [routerLink]="['/students', post.author.id]"
+                      [attr.aria-label]="'Ver perfil de ' + post.author.name"
+                      class="shrink-0 rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    >
+                      <img
+                        [src]="post.author.avatarUrl"
+                        [alt]="'Foto de perfil de ' + post.author.name"
+                        class="h-9 w-9 rounded-full object-cover ring-1 ring-slate-200"
+                      />
+                    </a>
+                  } @else {
+                    <a
+                      [routerLink]="['/students', post.author.id]"
+                      [attr.aria-label]="'Ver perfil de ' + post.author.name"
+                      class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-[#180a9d] transition hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    >
+                      {{ getInitials(post.author.name) }}
+                    </a>
+                  }
                   <div>
-                    <p class="text-sm font-bold text-slate-900">{{ post.author.name }}</p>
+                    <a
+                      [routerLink]="['/students', post.author.id]"
+                      class="block text-sm font-bold text-slate-900 hover:text-[#513cff] hover:underline focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    >
+                      {{ post.author.name }}
+                    </a>
                     <p class="text-xs text-slate-500">{{ post.createdAt | dateBr }}</p>
                   </div>
                 </div>
@@ -372,20 +406,34 @@
             <ul class="divide-y divide-slate-100">
               @for (member of members(); track member.id) {
                 <li class="flex items-center justify-between gap-3 py-3">
-                  <div class="flex min-w-0 items-center gap-3">
-                    <div
-                      class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-[#180a9d]"
-                      aria-hidden="true"
-                    >
-                      {{ getInitials(member.name) }}
-                    </div>
+                  <a
+                    [routerLink]="['/students', member.id]"
+                    [attr.aria-label]="'Ver perfil de ' + member.name"
+                    class="group flex min-w-0 items-center gap-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    @if (member.avatarUrl) {
+                      <img
+                        [src]="member.avatarUrl"
+                        [alt]="'Foto de perfil de ' + member.name"
+                        class="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-slate-200"
+                      />
+                    } @else {
+                      <div
+                        class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-[#180a9d] transition group-hover:bg-indigo-200"
+                        aria-hidden="true"
+                      >
+                        {{ getInitials(member.name) }}
+                      </div>
+                    }
                     <div class="min-w-0">
-                      <p class="truncate text-sm font-bold text-slate-900">{{ member.name }}</p>
+                      <p class="truncate text-sm font-bold text-slate-900 transition group-hover:text-[#513cff] group-hover:underline">
+                        {{ member.name }}
+                      </p>
                       <p class="truncate text-xs text-slate-500">
                         {{ member.course }} · {{ member.semester }}º semestre
                       </p>
                     </div>
-                  </div>
+                  </a>
 
                   @if (member.id === currentGroup.creator.id) {
                     <span class="shrink-0 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-[#513cff]">

@@ -47,7 +47,7 @@
               >
                 {{ currentProfile.name }}
               </h1>
-              @if (currentProfile.registration) {
+              @if (currentProfile.isMe && currentProfile.registration) {
                 <p class="mt-1 text-xs font-medium text-slate-500">
                   Matrícula: {{ currentProfile.registration }}
                 </p>

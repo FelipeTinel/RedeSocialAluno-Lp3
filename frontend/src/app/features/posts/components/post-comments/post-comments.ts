@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../auth/services/auth.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
@@ -13,7 +14,7 @@ import { PostService } from '../../services/post.service';
 @Component({
   selector: 'app-post-comments',
   standalone: true,
-  imports: [ReactiveFormsModule, ConfirmDialog, DateBrPipe],
+  imports: [ReactiveFormsModule, RouterLink, ConfirmDialog, DateBrPipe],
   templateUrl: './post-comments.html',
 })
 export class PostComments implements OnInit {

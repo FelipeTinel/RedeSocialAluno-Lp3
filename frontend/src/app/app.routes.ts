@@ -4,6 +4,7 @@ import { HomePage } from './features/feed/components/home-page/home-page';
 import { Login } from './features/auth/components/login/login';
 import { Register } from './features/auth/components/register/register';
 import { NotificationList } from './features/notification/components/notification-list/notification-list';
+import { PostDetail } from './features/posts/components/post-detail/post-detail';
 import { EditProfile } from './features/students/components/edit-profile/edit-profile';
 import { StudentList } from './features/students/components/student-list/student-list';
 import { UserProfile } from './features/students/components/user-profile/user-profile';
@@ -24,5 +25,6 @@ export const routes: Routes = [
   { path: 'user-profile', component: UserProfile, canActivate: [authGuard] },
   { path: 'edit-profile', component: EditProfile, canActivate: [authGuard] },
   { path: 'notifications', component: NotificationList, canActivate: [authGuard] },
+  { path: 'posts/:id', component: PostDetail },
   { path: '**', redirectTo: '' },
 ];
