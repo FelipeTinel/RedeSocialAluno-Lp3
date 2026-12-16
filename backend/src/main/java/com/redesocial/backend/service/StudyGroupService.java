@@ -23,6 +23,8 @@ import com.redesocial.backend.repository.StudyGroupRepository;
 
 @Service
 public class StudyGroupService {
+    private static final int MAX_MEMBERS = 10;
+
     private final StudyGroupRepository studyGroupRepository;
     private final StudentRepository studentRepository;
 
@@ -110,12 +112,17 @@ public class StudyGroupService {
 
     @Transactional
     public StudyGroupResponseDTO joinGroup(Long groupId, Long currentStudentId) {
-        StudyGroup group = findGroupOrThrow(groupId);
+        StudyGroup group = studyGroupRepository.findByIdForUpdate(groupId)
+            .orElseThrow(() -> new ResourceNotFoundException("Grupo de estudo não encontrado"));
         Student student = findActiveStudentOrThrow(currentStudentId);
 
         // impede entrada duplicada no grupo
         if (studyGroupRepository.existsByIdAndMembersId(groupId, currentStudentId)) {
             throw new ConflictException("Você já participa deste grupo de estudo");
+        }
+
+        if (group.getMembers().size() >= MAX_MEMBERS) {
+            throw new ConflictException("Este grupo já atingiu o limite de 10 participantes");
         }
 
         // adiciona aluno aos membros
